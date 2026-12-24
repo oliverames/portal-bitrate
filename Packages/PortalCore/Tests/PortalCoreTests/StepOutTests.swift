@@ -177,6 +177,33 @@ import Testing
         #expect(!duringRest && !step.armed)
     }
 
+    @Test func searchingAgainRightAfterEachReleaseStillRestsAtThePathLimit() {
+        var step = StepOut()
+        let limit = step.timing.pathLimit, rest = step.timing.restAfterSearching
+        var now = 0.0, refusedAt: TimeInterval?
+        while now < limit + 100, refusedAt == nil {
+            if step.searched(now) {
+                step.edited(now)
+                _ = step.tick(now + step.timing.hold)
+                #expect(!step.armed)
+                now += step.timing.hold + 0.005
+            } else {
+                refusedAt = now
+            }
+        }
+        let refused = refusedAt ?? .infinity
+        #expect(refused >= limit && refused <= limit + step.timing.hold + 1)
+        let duringRest = step.searched(refused + rest - 1)
+        #expect(!duringRest && !step.armed)
+        let afterRest = step.searched(refused + rest)
+        #expect(afterRest && step.armed)
+        step.edited(refused + rest)
+        _ = step.tick(refused + rest + step.timing.hold)
+        #expect(!step.armed)
+        let soonAfter = step.searched(refused + rest + step.timing.hold + 0.005)
+        #expect(soonAfter && step.armed)
+    }
+
     @Test func startingOverKeepsTheSearchingClock() {
         var step = StepOut()
         var now = 0.0

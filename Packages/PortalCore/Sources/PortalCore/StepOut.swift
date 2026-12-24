@@ -23,7 +23,8 @@ public struct StepOut: Sendable {
         public var hold: TimeInterval = 8
         // How long repeats of the edited request may keep renewing the hold that the first one began.
         public var repeatedEditsFor: TimeInterval = 15
-        // The longest unbroken time in the path, however often a search and an edited request alternate.
+        // The longest time from the first entry, however often the relay steps out and back in, until it has stayed out
+        // for `restAfterSearching`.
         public var pathLimit: TimeInterval = 600
         public var redirectEvery: TimeInterval = 0.1
         public var repairDelays: [TimeInterval] = [0, 0.1, 0.3, 1, 3]
@@ -44,6 +45,7 @@ public struct StepOut: Sendable {
     private var searchingSince: TimeInterval?
     private var restUntil: TimeInterval = -.infinity
     private var enteredAt: TimeInterval?
+    private var leftAt: TimeInterval?
     private var firstEditAt: TimeInterval?
     private var finishing = false
 
@@ -54,9 +56,17 @@ public struct StepOut: Sendable {
     @discardableResult
     public mutating func searched(_ now: TimeInterval) -> Bool {
         guard now >= restUntil else { return false }
+        if !armed, let leftAt {
+            if now >= leftAt + timing.restAfterSearching {
+                enteredAt = nil
+            } else if let enteredAt, now >= enteredAt + timing.pathLimit {
+                return false
+            }
+        }
         let entered = !armed
         if entered {
             armed = true
+            leftAt = nil
             nextRedirect = now
             repairs = []
         }
@@ -124,11 +134,9 @@ public struct StepOut: Sendable {
             let limit = releaseAt ?? deadline
             if now >= limit {
                 releasedBecause = reason ?? .noSessionStarted
-                if releasedBecause == .searchedTooLong || now >= (enteredAt ?? now) + timing.pathLimit {
-                    restUntil = now + timing.restAfterSearching
-                }
+                if releasedBecause == .searchedTooLong { restUntil = now + timing.restAfterSearching }
                 searchingSince = nil
-                enteredAt = nil
+                leftAt = now
                 armed = false
                 releaseAt = nil
                 reason = nil

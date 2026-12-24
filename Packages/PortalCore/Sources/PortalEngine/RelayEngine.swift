@@ -50,9 +50,10 @@ public final class RelayEngine: @unchecked Sendable {
         public var tick: TimeInterval = 0.02
         public var healthEvery: TimeInterval = 30
         public var publishEvery: TimeInterval = 1
-        // What packets may cause at once, well above a normal startup: status updates in each `publishEvery`,
-        // changes of the Portal's address in 10 s, and log lines a minute.
+        // What packets may cause at once, well above a normal startup: status updates in each `publishEvery`, counted
+        // apart for entering or leaving the path, changes of the Portal's address in 10 s, and log lines a minute.
         public var promptPublishes = 5
+        public var pathPublishes = 6
         public var addressChanges = 3
         public var packetLogLines = 60
         public var probeSeconds: TimeInterval = 1
@@ -104,6 +105,8 @@ public final class RelayEngine: @unchecked Sendable {
     public private(set) var snapshot = Snapshot()
     private var phase = Phase.idle
     public var running: Bool { phase == .running }
+    /// Always current, while `snapshot` can be a moment behind.
+    public var inPath: Bool { step.armed }
 
     public private(set) var state: PeerState
     private let ownIP: IPv4Address?
@@ -120,7 +123,9 @@ public final class RelayEngine: @unchecked Sendable {
     private var failed = false
     private var publishedAt: TimeInterval = -.infinity
     private var publishPending = false
+    private var publishTimerSet = false
     private var publishLimit: RateLimit
+    private var pathPublishLimit: RateLimit
     private var addressLimit: RateLimit
     private var logLimit: RateLimit
     private var logLinesLeftOut = 0
@@ -162,6 +167,7 @@ public final class RelayEngine: @unchecked Sendable {
         self.edit = profile.edit
         self.step = StepOut(timing: timing.step)
         self.publishLimit = RateLimit(timing.promptPublishes, in: timing.publishEvery)
+        self.pathPublishLimit = RateLimit(timing.pathPublishes, in: timing.publishEvery)
         self.addressLimit = RateLimit(timing.addressChanges, in: 10)
         self.logLimit = RateLimit(timing.packetLogLines, in: 60)
     }
@@ -465,7 +471,7 @@ public final class RelayEngine: @unchecked Sendable {
             step.twoWay = false
             session.editedAt = nil
             ps5Repairs = []
-            publish()
+            publishSoon()
         }
         scheduleTick()
     }
@@ -614,17 +620,19 @@ public final class RelayEngine: @unchecked Sendable {
         events.log(line)
     }
 
-    // Entering or leaving the path is always published at once; past the limit, anything else waits for one update.
+    // Published at once up to a limit, a separate one for entering or leaving the path; past it, one later update shows the last state.
     private func publishSoon() {
-        guard step.armed == snapshot.inPath else { return publish() }
-        guard !publishPending else { return scheduleTick() }
-        guard !publishLimit.allows(timeline.now()) else { return publish() }
+        let now = timeline.now()
+        let atOnce = step.armed != snapshot.inPath ? pathPublishLimit.allows(now) : !publishPending && publishLimit.allows(now)
+        guard !atOnce else { return publish() }
         publishPending = true
         scheduleTick()
+        guard !publishTimerSet else { return }
+        publishTimerSet = true
         timeline.schedule(after: timing.publishEvery) { [weak self] in
-            guard let self, self.publishPending else { return }
-            self.publishPending = false
-            if self.running { self.publish() }
+            guard let self else { return }
+            self.publishTimerSet = false
+            if self.publishPending, self.running { self.publish() }
         }
     }
 

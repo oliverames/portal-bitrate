@@ -139,7 +139,7 @@ public final class RelayController: @unchecked Sendable {
     public func status(buildVersion: String) -> RelayStatus {
         RelayStatus(
             state: state, enabled: settings.enabled, profile: settings.profile, confirm: settings.confirm,
-            inPath: snapshot.inPath, counts: snapshot.counts,
+            inPath: engine?.inPath ?? false, counts: snapshot.counts,
             lastSearch: snapshot.lastSearch, lastEdit: snapshot.lastEdit, lastRelease: snapshot.lastRelease, lastUnmatched: snapshot.lastUnmatched,
             unmatchedSizes: snapshot.unmatchedSizes,
             network: peer.map { RelayStatus.Network(interface: $0.interface, ps5IP: $0.ps5IP.description, portalIP: $0.portalIP.description) }
@@ -492,7 +492,7 @@ public final class RelayController: @unchecked Sendable {
         deps.timeline.schedule(after: addressWatchEvery) { [weak self] in
             guard let self, self.generation == mine, self.engine?.running == true, let current = self.adapter else { return }
             // SystemConfiguration can stall; never ask while a stream depends on this queue.
-            guard !self.snapshot.inPath else {
+            guard self.engine?.inPath != true else {
                 self.watchAddresses(mine)
                 return
             }
@@ -576,7 +576,7 @@ public final class RelayController: @unchecked Sendable {
                             self.unreachable[self.key(better)] = self.deps.timeline.now()
                             return
                         }
-                        guard !self.snapshot.inPath else { return }
+                        guard self.engine?.inPath != true else { return }
                         self.deps.log("\(better.displayName) (\(better.name)) reaches the PS5. Moving the relay to it.")
                         self.stopEngine()
                     }

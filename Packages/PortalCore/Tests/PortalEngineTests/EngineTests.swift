@@ -340,6 +340,51 @@ func tenthsofaSecond(_ times: [TimeInterval], from start: TimeInterval = 0) -> [
         #expect(!h.last.inPath)
     }
 
+    @Test func connectingAgainRightAfterEachReleaseLetsTheHealthCheckRun() {
+        var timing = RelayEngine.Timing()
+        timing.healthEvery = 5
+        timing.step.hold = 2
+        timing.step.pathLimit = 20
+        timing.step.restAfterSearching = 5
+        let h = Harness(confirm: false, timing: timing)
+        let startup = Frames.startup
+        for index in 0..<12 {
+            h.timeline.at(0.5 + Double(index) * 2.04) {
+                h.transport.capture(Frames.search)
+                h.transport.capture(startup)
+            }
+        }
+        h.timeline.run(until: 20.5)
+        #expect(h.last.inPath)
+        #expect(h.last.counts.editedRequests == 10)
+        #expect(h.healthChecks == 0)
+        h.timeline.run(until: 22.5)
+        #expect(!h.last.inPath)
+        #expect(h.healthChecks > 0)
+    }
+
+    @Test func enteringAndLeavingManyTimesAtOnceSharesOneLaterStatusUpdate() {
+        let h = Harness()
+        h.timeline.run(until: 0.4)
+        let before = h.snapshots.count
+        let search = Frames.search, button = Frames.button
+        for index in 0..<33 {
+            h.timeline.at(0.5 + Double(index) * 0.03) {
+                h.transport.capture(search)
+                for _ in 0..<h.engine.timing.unmatchedStream { h.transport.capture(button) }
+            }
+        }
+        h.timeline.run(until: 1.49)
+        #expect(h.kind.portalRepairs.filter { $0 >= 0.5 }.count >= 33)
+        #expect(h.snapshots.dropFirst(before).prefix(3).map(\.inPath) == [true, true, false])
+        #expect(h.snapshots.count - before <= h.engine.timing.pathPublishes + h.engine.timing.promptPublishes + 1)
+        h.timeline.run(until: 3)
+        #expect(h.snapshots.last?.inPath == false)
+        #expect(h.snapshots.last?.counts.searches == 33)
+        #expect(h.snapshots.last?.counts.unmatchedSessions == 33)
+        #expect(h.snapshots.count - before <= h.engine.timing.pathPublishes + h.engine.timing.promptPublishes + 2)
+    }
+
     @Test func aPortalStuckSearchingLetsTheHealthCheckRun() {
         var timing = RelayEngine.Timing()
         timing.healthEvery = 1.0
