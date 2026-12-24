@@ -1,0 +1,103 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "automatic-gradient": "srgb:0.95294,0.92549,0.86667,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "srgb:0.07843,0.13725,0.19216,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Buttons",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "D-Pad.svg",
+          "name": "D-Pad"
+        },
+        {
+          "glass": true,
+          "image-name": "Orange Button.svg",
+          "name": "Orange Button"
+        },
+        {
+          "glass": true,
+          "image-name": "Green Button.svg",
+          "name": "Green Button"
+        },
+        {
+          "glass": true,
+          "image-name": "Yellow Buttons.svg",
+          "name": "Yellow Buttons"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    },
+    {
+      "name": "Controller",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Screen Display.svg",
+          "name": "Screen Display"
+        },
+        {
+          "glass": true,
+          "image-name": "Controller Body.svg",
+          "name": "Controller Body"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      }
+    },
+    {
+      "name": "Signal",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Signal.svg",
+          "name": "Signal"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

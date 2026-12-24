@@ -1,0 +1,1029 @@
+{
+ "cases": [
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "search",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff020000000003080045000057000100004011b881c0000214ffffffffc35024560043e65753524348202a20485454502f312e310a6465766963652d646973636f766572792d70726f746f636f6c2d76657273696f6e3a30303033303031300a",
+   "name": "search with the discovery version",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffcf24245600186c6653524348202a20485454502f312e310a",
+   "name": "search from another source port",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "02000000000202000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "search to the PS5 only",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "02000000007702000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "other destination address",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000007708004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "other Portal hardware address",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b873c000024dffffffffc35024560018780153524348202a20485454502f312e310a",
+   "name": "other Portal address",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024500018784053524348202a20485454502f312e310a",
+   "name": "port 9296",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35003db001898b553524348202a20485454502f312e310a",
+   "name": "port 987",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002e000100004011b8aac0000214ffffffffc3502456001a16fa57414b455550202a20485454502f312e310a",
+   "name": "WAKEUP",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffff245624560018173553524348202a20485454502f312e310a",
+   "name": "search on port 9302 as source",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214",
+   "name": "30 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc3502456001878",
+   "name": "41 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a",
+   "name": "42 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53",
+   "name": "43 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a5352",
+   "name": "44 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a535243",
+   "name": "45 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348",
+   "name": "46 bytes",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff020000000003080045000021000100004011b8b7c0000214ffffffffc3502456000d63825853524348",
+   "name": "SRCH as the payload start only",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500001c000100004011b8bcc0000214ffffffffc350245600085623",
+   "name": "empty payload",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff020000000003080045000038000100004006b8abc0000214ffffffffc3502456000000000000000050022000084f000053524348202a20485454502f312e310a",
+   "name": "TCP",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004600003000010000401100000000b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "IPv4 with options does not match",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "uppercase hardware address",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffffb6000000000308004500002c000100004011b8acc0000214ffffffffc35024566318783a53524348202a20485454502f312e310a",
+   "name": "fuzz 0",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffff5b5024560018783a5e524348202a20485454502f312e310a",
+   "name": "fuzz 1",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214a3ffffffc35024560018783a53524348202a20065454502f312e310a",
+   "name": "fuzz 2",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc350245600181e3a53524348202a20485454502f312e310a",
+   "name": "fuzz 3",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000eb0308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a2048f054502f312e310a",
+   "name": "fuzz 4",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "fff437ffffff02b00000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 5",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffff9eff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 6",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc3502456001878e453524348202a20485454502f312e310a",
+   "name": "fuzz 7",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000197004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 8",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454602f312e310a",
+   "name": "fuzz 9",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53bf4348202a20485454502f312e310a",
+   "name": "fuzz 10",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffff8cffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 11",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a537f4348202a204854ba502f312e310a",
+   "name": "fuzz 12",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024561f18783a53524348202a20485476502f312e310a",
+   "name": "fuzz 13",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560049783a53524348202a20485454502f312e310a",
+   "name": "fuzz 14",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffff7effffff02000000000308004500002c0001000040116dacc0000214ffffffffc35017560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 15",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200000000d508004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 16",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308002e00002c0001000040d0b8acc0000214ffffffffc35024560018782b53524348202a20485454502f312e310a",
+   "name": "fuzz 17",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000022000308004500002c0001e5004011b8acc0000214ffffffffc35024560018783a5352d348202a20485454502f312e310a",
+   "name": "fuzz 18",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500542c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 19",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004555002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 20",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffff6effffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024562418783a53524348202a20f25454502f312e310a",
+   "name": "fuzz 21",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000009008004500632c000100004011b8acc0000214ffffffffc35024560018785a53524348202a20485454502f312e310a",
+   "name": "fuzz 22",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024390018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 23",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53604348202a20485454502f312e310a",
+   "name": "fuzz 24",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308434500002c000100004011b8acc0000214ffffffffc35024560082783a53524348202a20485454502f312e310a",
+   "name": "fuzz 25",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc000af14ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 26",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffff7a02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53529d48202a20485454502f312e310a",
+   "name": "fuzz 27",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff020000000003080045e7002c0001000040119bacc0000214ffffffffc35024560018783a53524348202a52485454502f312e310a",
+   "name": "fuzz 28",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000009408004500002c220100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 29",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200000000032beb4500002c000100004011b8acdd000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 30",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000096000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 31",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc000d714ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 32",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018563a53524348202a20485454502f312e310a",
+   "name": "fuzz 33",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485485502f312e310a",
+   "name": "fuzz 34",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214fff7ffffc35024560018783a53524348202a204854542e2f312e310a",
+   "name": "fuzz 35",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a0c964348202a205d5454502f312e310a",
+   "name": "fuzz 36",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffffea000000000308004500002c000100004011b8acc0000214ffffffffc35024800018783a53524348202a20485454502f312e410a",
+   "name": "fuzz 37",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0080214ffffffffc35024560018783a53524348202a2048da54502f312e310a",
+   "name": "fuzz 38",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308f94500002c00ac00004011b8acc0000214ffffffffc35024560018783a53524348202a20d05454502f312e310a",
+   "name": "fuzz 39",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffff155024560018783a53524348002a20485454162f312e310a",
+   "name": "fuzz 40",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffffa40000000003080045f9002c000100004011b8acc0000214ffffffffc350f2560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 41",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500a52c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 42",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200000000030800c900002c000100004011b8acc0000214ffffffffc35024560018783a2c524348182a20485454502f312e310a",
+   "name": "fuzz 43",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffff58ffe0000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 44",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a8f524348202a20485454502f312e310a",
+   "name": "fuzz 45",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348832a20de5454502f312e310a",
+   "name": "fuzz 46",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc3502456007d783a53524348202a20485454502f312e310a",
+   "name": "fuzz 47",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000327004500002c000100004011b8acc0000214ffffffffc35024560018783a53744348202a20015454502f312e310a",
+   "name": "fuzz 48",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "17ffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e920a",
+   "name": "fuzz 49",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f3128310a",
+   "name": "fuzz 50",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffff0cffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20482054502f312e310a",
+   "name": "fuzz 51",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e400a",
+   "name": "fuzz 52",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffff7c020000000003080045fb002c000100384011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 53",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ff93ffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 54",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200000000030800c700002c000100004011b8acc0000214ffffffffc35024560018783a53524348203e20485454502f312e310a",
+   "name": "fuzz 55",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200c600000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53527148202a20485454502f312e310a",
+   "name": "fuzz 56",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c6e0100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 57",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0750223ffffffffc35024560018783a53524348202a20485454502f31c1310a",
+   "name": "fuzz 58",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffff9bffc35024560018783a535243cb202a20485454502f312e310a",
+   "name": "fuzz 59",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffffc9000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a2048fb54502f312e310a",
+   "name": "fuzz 60",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8ace8000214ffffffffc35024560018783a53524348202020485454502f312e310a",
+   "name": "fuzz 61",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc95024560018783a0d524348202a20485454502f312e310a",
+   "name": "fuzz 62",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214fffffffcc35024560018783a53524348202a2048545450a9312e310a",
+   "name": "fuzz 63",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0001514ffffffffc35024560018785353524348202a20485454502f312e310a",
+   "name": "fuzz 64",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ff97ffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 65",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024940018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 66",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff65000000000308004500dd2c000100004011b8acde000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 67",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004004b8acc0000214ffffffffc35024560018783a53524348202a2048543d502f312e310a",
+   "name": "fuzz 68",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "1effffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53884348202a20485454502f312e310a",
+   "name": "fuzz 69",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ff56ffffffff47000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53528e48202a20485454502f312e310a",
+   "name": "fuzz 70",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c0001c3004011b8acc00002e0ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 71",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02c30000000308004500692c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20365454502f312e310a",
+   "name": "fuzz 72",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c0001002f4011b82ac0000214ffffffffc35024a40018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 73",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "fffffffffffc02000000000308004500002c000100004011b8acc0000214ffffffffc35024970018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 74",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524318202a20485454502f312e3150",
+   "name": "fuzz 75",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c0001a7004011b8acc0000214ffffffffc350243c0018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 76",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff020000a1000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e31ff",
+   "name": "fuzz 77",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffff5aff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 78",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "8fffffffff9b02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e680a",
+   "name": "fuzz 79",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c0001000040f4b8acc0000214ffffffffc35024560018783a53524348202a6f48545450b0312e310a",
+   "name": "fuzz 80",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000a60308004500002c000100004011b8acc0000214ffffffffc35024500018783a53704348202a20485454502f312e310a",
+   "name": "fuzz 81",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485495d32f312e310a",
+   "name": "fuzz 82",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348201820ef54e8502f312e310a",
+   "name": "fuzz 83",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20075454502f312e310a",
+   "name": "fuzz 84",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308008d00002c00013e004011b8acc0000214ffffffffc350245600cd783a53524348202a20485454502f312e310a",
+   "name": "fuzz 85",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000372004500002c000100264011b8acc0000214ffffffffc35024560018783a53524348205c20485454502f312e310a",
+   "name": "fuzz 86",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000307004500002c000100004011b8acc0000214ffffffffc35024560018783a53526e48202aab485454502f312e310a",
+   "name": "fuzz 87",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff80000000000308004500002c0001dc004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 88",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc3d624560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 89",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000026000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 90",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff0200000000039d004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 91",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024563118783a53524348202a20485454502f312e310a",
+   "name": "fuzz 92",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02680000000308004500002c000100004011b8acc0000214ffffffffc33424560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 93",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "a5ffffffffff02000000000308004500002ca30100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 94",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560073783a53524348202a20485454502f312e310a",
+   "name": "fuzz 95",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffdcffffffff02000000000308004500002c000100007811b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 96",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308d04500002c000100494011b8acc0000214ffffffffc3502456d318783a53524348202a20485454502f312e310a",
+   "name": "fuzz 97",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c0001000040117facc0860214ffffffffc35024560018783a53524348c42a20485454502f312e310a",
+   "name": "fuzz 98",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acd1000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 99",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "a9ffffffffff02000000000308004500003500017f004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 100",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c00010000401149acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 101",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000f30308004500002c830100004011b8acc0000214ffffffffc35024560018783ae4524348202a20485454502f312e310a",
+   "name": "fuzz 102",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0010214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 103",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a535243482a2a20485454509d312e310a",
+   "name": "fuzz 104",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc00002148affffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 105",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a204854547c2f312e310a",
+   "name": "fuzz 106",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff022d0000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a209e5454502f312e310a",
+   "name": "fuzz 107",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202ac6485454502f312e310a",
+   "name": "fuzz 108",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff020000000003f5004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 109",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc3502456001878d553524348202a20485454502f312e310a",
+   "name": "fuzz 110",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308000700002c000100008211b8acc0000214ffffffffc350a5560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 111",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a5352ef48202a20485454502f312e310a",
+   "name": "fuzz 112",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000000000308004500002c000100004011b8ac30000214ffffffffc35024560018783a5352e248202a20485454502f312e310a",
+   "name": "fuzz 113",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": true,
+   "frame": "ffffffffffff02000000000308004500002c000100004011d5acc0000214ffffffffc3e624560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 114",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff02000034000308004500002c000100004011b8acc04f0214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 115",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "5dffffffffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53f04348202a3b485454502f312e310a",
+   "name": "fuzz 116",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "04ffffff2dff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 117",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffffffffff020050008403f2004500002c000100004011b8acc0000214ffffffffc35024560018783a53524348202a20485454502f312e310a",
+   "name": "fuzz 118",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  },
+  {
+   "expect": false,
+   "frame": "ffffff6fffff02000000000308004500002c000100004011b8acc0000214ffffffffc35024560018783ad3524348201b20485454502f312e310a",
+   "name": "fuzz 119",
+   "portal_ip": "192.0.2.20",
+   "portal_mac": "02:00:00:00:00:03"
+  }
+ ],
+ "meta": {
+  "python": "3.9.6",
+  "relay_sha256": "959938abc284cd9cc617b06de765ff825f8d20c979cf7c9ca8bcd3f6227a8b15",
+  "scapy": "2.6.1",
+  "state": {
+   "config": {
+    "interface": "en0",
+    "portal_ip": "192.0.2.20",
+    "ps5_ip": "192.0.2.10"
+   },
+   "own_mac": "02:00:00:00:00:01",
+   "portal_mac": "02:00:00:00:00:03",
+   "ps5_mac": "02:00:00:00:00:02"
+  },
+  "upstream": "https://github.com/atameric/ps5-portal-high-bitrate",
+  "upstream_commit": "4430daa",
+  "upstream_files": {
+   "portal_active_probe.py": "52c2c50d3f81a7cc133a5c3e71ac8ad83156264c3563354baf80584c4a641690",
+   "portal_auto.py": "a8f7ab3cfaa217f5bb8e17baba5425fa7200786f697e58f254ecc3613eeeabce",
+   "portal_auto_platform.py": "ec60eeb10a381f9ade6fb60914866a115899badf245632ff156bd44dbbdd7f0c",
+   "portal_windows_network.py": "1722d6ef45cb08351b397445ba9048f4935ca9f73cdcb6a4ceeba9ded5659642",
+   "protocol.py": "bb12d9545910edac7cd2305babd8850810a9eada1a7edbf4037640fb4baa4780"
+  }
+ }
+}

@@ -1,0 +1,95 @@
+name: PortalBitrate
+options:
+  bundleIdPrefix: com.oliverames
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: 84M4ZF255G
+    CODE_SIGN_IDENTITY: "Developer ID Application: Oliver Ames (84M4ZF255G)"
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "49"
+
+packages:
+  PortalCore:
+    path: Packages/PortalCore
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.10.1
+
+targets:
+  PortalBitrate:
+    type: application
+    platform: macOS
+    sources:
+      - path: PortalBitrate
+        excludes:
+          - EmbedRelay.sh
+    dependencies:
+      - package: PortalCore
+        product: PortalCore
+      - package: PortalCore
+        product: PortalEngine
+      - package: Sparkle
+      - target: PortalBitrateRelay
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oliverames.PortalBitrate
+        PRODUCT_NAME: "Portal Boost"
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSMinimumSystemVersion: 27.0
+        INFOPLIST_KEY_CFBundleDisplayName: "Portal Boost"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright 2026 Oliver Ames"
+        SWIFT_OBJC_INTEROP_MODE: objcxx
+    info:
+      path: PortalBitrate/Info.plist
+      properties:
+        CFBundleDisplayName: "Portal Boost"
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "49"
+        LSUIElement: true
+        LSMinimumSystemVersion: "27.0"
+        NSPrincipalClass: NSApplication
+        LSApplicationCategoryType: public.app-category.utilities
+        SUFeedURL: https://oliverames.github.io/portal-bitrate/appcast.xml
+        SUPublicEDKey: lG0fwMSLXx51m7An1DKgdCzQSvPeSMJHeOrTz4r59dg=
+        SURequireSignedFeed: true
+        SUVerifyUpdateBeforeExtraction: true
+        SUEnableAutomaticChecks: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.oliverames.PortalBitrate
+            CFBundleURLSchemes: [portalboost, portalbitrate]
+
+  PortalBitrateRelay:
+    type: tool
+    platform: macOS
+    sources:
+      - path: PortalBitrateRelay
+    dependencies:
+      - package: PortalCore
+        product: PortalCore
+      - package: PortalCore
+        product: PortalEngine
+    settings:
+      base:
+        PRODUCT_NAME: PortalBitrateRelay
+        SKIP_INSTALL: YES
+        OTHER_LDFLAGS: "-sectcreate __TEXT __info_plist PortalBitrateRelay/Info.plist"
+
+schemes:
+  PortalBitrate:
+    build:
+      targets:
+        PortalBitrate: all
+        PortalBitrateRelay: all
+    run:
+      config: Debug
+    archive:
+      config: Release

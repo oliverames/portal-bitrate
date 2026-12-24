@@ -1,0 +1,4139 @@
+{
+ "checksum": [
+  {
+   "data": "",
+   "expect": 65535,
+   "name": "empty"
+  },
+  {
+   "data": "01",
+   "expect": 65279,
+   "name": "one byte"
+  },
+  {
+   "data": "ffffffffff",
+   "expect": 255,
+   "name": "all ones, odd length"
+  },
+  {
+   "data": "ffffffffffff",
+   "expect": 0,
+   "name": "all ones, even length"
+  },
+  {
+   "data": "ffffffffffffffffffffffffffffffffffffffff",
+   "expect": 0,
+   "name": "all ff, 20 bytes"
+  },
+  {
+   "data": "ffffffff0001",
+   "expect": 65534,
+   "name": "wraparound"
+  },
+  {
+   "data": "e8b35bafd0176a64f8cf79b698cd",
+   "expect": 30156,
+   "name": "fuzz 0"
+  },
+  {
+   "data": "096631db317ed1e92cf7a9de405f8664570dcf4a37685164500d4fe9fd84245ab811782a6139",
+   "expect": 8525,
+   "name": "fuzz 1"
+  },
+  {
+   "data": "282fce97ef9b129565ced57a1cf2aeca5372669e231c23237e04c3ce64580dc25219e24c87",
+   "expect": 36957,
+   "name": "fuzz 2"
+  },
+  {
+   "data": "cb22de27b9",
+   "expect": 40372,
+   "name": "fuzz 3"
+  },
+  {
+   "data": "0760dbc1",
+   "expect": 7390,
+   "name": "fuzz 4"
+  },
+  {
+   "data": "9e16413872aa04c3d634ffbd10cdcf22c7",
+   "expect": 11360,
+   "name": "fuzz 5"
+  },
+  {
+   "data": "8df8ad1ab1c93f2f69cacc2b1213bc15f1692bf3ea90b34d25b116fa3d14880852",
+   "expect": 49360,
+   "name": "fuzz 6"
+  },
+  {
+   "data": "0a65a99e629607236ea7c9d538c8a00ccf24d2b1b46dea8653675208df477867b25696cb",
+   "expect": 18916,
+   "name": "fuzz 7"
+  },
+  {
+   "data": "4f9a86902693ec172d3356d2170348d707df73",
+   "expect": 47210,
+   "name": "fuzz 8"
+  },
+  {
+   "data": "33deea74993cae6f0d1b978b",
+   "expect": 62809,
+   "name": "fuzz 9"
+  },
+  {
+   "data": "ac011291ac6637f537af9608",
+   "expect": 36697,
+   "name": "fuzz 10"
+  },
+  {
+   "data": "0d52433b6cd5eba2cc3d6ba24cdc",
+   "expect": 53821,
+   "name": "fuzz 11"
+  },
+  {
+   "data": "949fe6ef9a686769232d",
+   "expect": 24433,
+   "name": "fuzz 12"
+  },
+  {
+   "data": "9ca87de1a77a0949551879ab5f25a95779",
+   "expect": 58480,
+   "name": "fuzz 13"
+  },
+  {
+   "data": "dc460f52825d1cec6568a17975c382d455b09b8d3bca6abab3f6d60de5e7a843357b",
+   "expect": 36917,
+   "name": "fuzz 14"
+  },
+  {
+   "data": "3a298479933f78bb9f8da8dc21b97d47025892ea817c",
+   "expect": 14136,
+   "name": "fuzz 15"
+  },
+  {
+   "data": "dab129b45341bc591c63e6b6e82d9e0451af0bd9",
+   "expect": 1322,
+   "name": "fuzz 16"
+  },
+  {
+   "data": "01b767ca193880f3a1405b2e81e8d4ab747e61",
+   "expect": 54224,
+   "name": "fuzz 17"
+  },
+  {
+   "data": "4a1207f7e801d9cb38b536273f0c7038e39ca661460707eb931683b6fd9efd54",
+   "expect": 58453,
+   "name": "fuzz 18"
+  },
+  {
+   "data": "83297cd4ccdf93",
+   "expect": 40993,
+   "name": "fuzz 19"
+  },
+  {
+   "data": "953c6c21cb4f771e4f4d107bbd3b",
+   "expect": 40751,
+   "name": "fuzz 20"
+  },
+  {
+   "data": "b3334d8c20c59c71f9468b06c5c7103d6a2436e4d05b8e59b058555fcbe6c11e",
+   "expect": 21819,
+   "name": "fuzz 21"
+  },
+  {
+   "data": "460ca653d9d98ac4cf0309ebd6a0c44b3050ecfb1071f941a6a28b74cf577d1d50e9ed685f",
+   "expect": 63559,
+   "name": "fuzz 22"
+  },
+  {
+   "data": "6136188ead47c1d22e955447aff05b093acb51e334d5be1189fb379eb6955d6159ff84dd",
+   "expect": 21831,
+   "name": "fuzz 23"
+  },
+  {
+   "data": "0924a96b287198",
+   "expect": 36094,
+   "name": "fuzz 24"
+  },
+  {
+   "data": "130ce2b31e076c563c534eff96ac0caa0544e1af4af5bb1e08d98f8fc220d5acd3a178f0e915",
+   "expect": 65106,
+   "name": "fuzz 25"
+  },
+  {
+   "data": "2bf139",
+   "expect": 39694,
+   "name": "fuzz 26"
+  },
+  {
+   "data": "ebdb340876a6fbff916e87937de53e636898a643636bc54f5be68b3d84f0",
+   "expect": 62590,
+   "name": "fuzz 27"
+  },
+  {
+   "data": "6bd001d0",
+   "expect": 37471,
+   "name": "fuzz 28"
+  },
+  {
+   "data": "42cb1ac2cb99d23f9dab27a28add77156dd22435503946b34d1d15f7b5f3e1",
+   "expect": 6747,
+   "name": "fuzz 29"
+  },
+  {
+   "data": "39fb818961e143c7d6920d14b8c408ff2fa9452b018531025f103d8bf089f526470231ad",
+   "expect": 22288,
+   "name": "fuzz 30"
+  },
+  {
+   "data": "1d57764c",
+   "expect": 27740,
+   "name": "fuzz 31"
+  },
+  {
+   "data": "663b9984ed65",
+   "expect": 4826,
+   "name": "fuzz 32"
+  },
+  {
+   "data": "9347582bfa1efb5fa06046094cad34a46e2b0003935b3b5a76",
+   "expect": 1134,
+   "name": "fuzz 33"
+  },
+  {
+   "data": "bdb85ed92c42c659ad3623b3f3caf010849344f5598b1edaa2eccf",
+   "expect": 34864,
+   "name": "fuzz 34"
+  },
+  {
+   "data": "b31317d8feb57c65fce09091c752ef360b58793d9fda9a18a91b3a3b25d4",
+   "expect": 44616,
+   "name": "fuzz 35"
+  },
+  {
+   "data": "e70487b8ebf1970330e587ecfbd86d4f73297843c8802b9aa9560aaffed1e9deba",
+   "expect": 46611,
+   "name": "fuzz 36"
+  },
+  {
+   "data": "51edcd86ead1b338186e3ac24ed9f53d49",
+   "expect": 25145,
+   "name": "fuzz 37"
+  },
+  {
+   "data": "887a9f78c0d64f071eda2184154556d848f8651354cbf992ae97b85ae117d63f7bafbf",
+   "expect": 50766,
+   "name": "fuzz 38"
+  },
+  {
+   "data": "5eeb5e44f1357a5d3078e4d9b8bb9bbdeabc6d6d67e38cd040b8950ae75a2a6ca5366d",
+   "expect": 9938,
+   "name": "fuzz 39"
+  },
+  {
+   "data": "f8",
+   "expect": 2047,
+   "name": "fuzz 40"
+  },
+  {
+   "data": "d951ba8e35f4376f5f18e60c116692a5dfd9bf0976f073d459fa3a",
+   "expect": 63463,
+   "name": "fuzz 41"
+  },
+  {
+   "data": "b65781844c2f00539991e47a3af23e022c9a156f74ee44440a512df4a2",
+   "expect": 44830,
+   "name": "fuzz 42"
+  },
+  {
+   "data": "2b3251ee78a92b620b013f31e59e69f456cdf4b0d3839e8af3efd815abaf20",
+   "expect": 61387,
+   "name": "fuzz 43"
+  },
+  {
+   "data": "6cc118f35411a96c41f90db59ba6294a09119e6b",
+   "expect": 49329,
+   "name": "fuzz 44"
+  },
+  {
+   "data": "81cbc01a0cf70fc11e81e6c107bf519aa115",
+   "expect": 41391,
+   "name": "fuzz 45"
+  },
+  {
+   "data": "7449ac1043f2a4418b684b1dd4ac60decf0ad26064c475391524c4433f29",
+   "expect": 22374,
+   "name": "fuzz 46"
+  },
+  {
+   "data": "779556bdbb9943",
+   "expect": 13075,
+   "name": "fuzz 47"
+  },
+  {
+   "data": "5486a962ceef4c7be8138f243ef3af08b2555343552c066e173944aa4a8b",
+   "expect": 31189,
+   "name": "fuzz 48"
+  },
+  {
+   "data": "f21e80676db55dd595",
+   "expect": 11502,
+   "name": "fuzz 49"
+  },
+  {
+   "data": "2eb65f7338d11090b2a5391ad81f25308dc47841",
+   "expect": 14687,
+   "name": "fuzz 50"
+  },
+  {
+   "data": "7b843b107014f979b715ebe2fbe6df7fa05048e6a7",
+   "expect": 53573,
+   "name": "fuzz 51"
+  },
+  {
+   "data": "90f3f6b5d336b0",
+   "expect": 62750,
+   "name": "fuzz 52"
+  },
+  {
+   "data": "5645389294e49333deb229aa0fd293bc33bb11f29fde1c854434d5b9898b8f4a8bfabb2af27a8d",
+   "expect": 41390,
+   "name": "fuzz 53"
+  },
+  {
+   "data": "bfdfd1049c",
+   "expect": 54042,
+   "name": "fuzz 54"
+  },
+  {
+   "data": "5802bd031fa5c5718a302130c75752d9f4bcf929a37408d20ba888eeb4ba58fafb1a3d76f8",
+   "expect": 54085,
+   "name": "fuzz 55"
+  },
+  {
+   "data": "d00f28a85072",
+   "expect": 46805,
+   "name": "fuzz 56"
+  },
+  {
+   "data": "cc248227a559c0f08bb9072e7f8c7858d3023d8a",
+   "expect": 45071,
+   "name": "fuzz 57"
+  },
+  {
+   "data": "aa91286e74a4e0e3025ed34aa9d4ba338621d2cb748c",
+   "expect": 53324,
+   "name": "fuzz 58"
+  },
+  {
+   "data": "44b87254cc327b71637b92c746f2b93818416ab50344a91bd45fd1c07bb7b5f1c424",
+   "expect": 16284,
+   "name": "fuzz 59"
+  },
+  {
+   "data": "233bb04256e85b05ea3c565e8b59ee021c6ee8877ee2d258",
+   "expect": 27243,
+   "name": "fuzz 60"
+  },
+  {
+   "data": "94c3421bd4af7cff6254d5e05121396e8c99faf5d93a1ae4fd182cb650",
+   "expect": 7983,
+   "name": "fuzz 61"
+  },
+  {
+   "data": "6b1f5a8a0c46acd8b876f6f99341a38089a151a273b3d6260086e5c6e2",
+   "expect": 44440,
+   "name": "fuzz 62"
+  },
+  {
+   "data": "deeae4532a6c",
+   "expect": 4693,
+   "name": "fuzz 63"
+  },
+  {
+   "data": "2e19cb2feefc77274f2fb010f64d235a2e373960",
+   "expect": 8211,
+   "name": "fuzz 64"
+  },
+  {
+   "data": "51e88148c6248add62606378bd634218dd6b8404bf115da84f7796556a9d9e85042a38f4d4",
+   "expect": 38974,
+   "name": "fuzz 65"
+  },
+  {
+   "data": "24b9",
+   "expect": 56134,
+   "name": "fuzz 66"
+  },
+  {
+   "data": "629a667dedf5587b68cfdd3ed450e6573cf0a483f3aeafcc",
+   "expect": 27344,
+   "name": "fuzz 67"
+  },
+  {
+   "data": "8efb9bfd45f323bc76f3924f4b5134f195a69b3eb8a9b82b351e0a3c0c",
+   "expect": 62652,
+   "name": "fuzz 68"
+  },
+  {
+   "data": "ace5e2e2c4beb694be558c10b76ab6ccce7fcc476e7b77ddf0f6a6e3169067e38544",
+   "expect": 8083,
+   "name": "fuzz 69"
+  },
+  {
+   "data": "4f8f286bdbcd13932da0883d0aa426389e35ff2a4f",
+   "expect": 50569,
+   "name": "fuzz 70"
+  },
+  {
+   "data": "bb999767ca076317ec6847",
+   "expect": 19574,
+   "name": "fuzz 71"
+  },
+  {
+   "data": "2ac7834484542b73",
+   "expect": 41516,
+   "name": "fuzz 72"
+  },
+  {
+   "data": "06e3d97fa0690c",
+   "expect": 29491,
+   "name": "fuzz 73"
+  },
+  {
+   "data": "2800a2bfe26acb8075f161e16bf66c3d8b",
+   "expect": 19533,
+   "name": "fuzz 74"
+  },
+  {
+   "data": "4d4a9bb6e105abc77fc4f489cccffcef2554e791f32145775519",
+   "expect": 45450,
+   "name": "fuzz 75"
+  },
+  {
+   "data": "21932639fe524c0495f232d1bcbbf00414b5e39a77dc9f67cbdfeab8ffaf78fa3f28459123a3",
+   "expect": 4388,
+   "name": "fuzz 76"
+  },
+  {
+   "data": "514be262e0e4c02cbbd2006acd688da86c",
+   "expect": 42993,
+   "name": "fuzz 77"
+  },
+  {
+   "data": "c403df007ccd",
+   "expect": 57389,
+   "name": "fuzz 78"
+  },
+  {
+   "data": "2a82c79cc3c3c49fbc93",
+   "expect": 51433,
+   "name": "fuzz 79"
+  },
+  {
+   "data": "0c6d19f344772aceb4dcafd0dd",
+   "expect": 10412,
+   "name": "fuzz 80"
+  },
+  {
+   "data": "8301",
+   "expect": 31998,
+   "name": "fuzz 81"
+  },
+  {
+   "data": "a6422373c52813311885a726a5f3b4b4f9c04edb99d9e2540f",
+   "expect": 28625,
+   "name": "fuzz 82"
+  },
+  {
+   "data": "7e1f3cde4feecb312f6935e81813fe6d1c753235320306723a623b23b376d667",
+   "expect": 10124,
+   "name": "fuzz 83"
+  },
+  {
+   "data": "0b4d7a72560685bbde4b85591d",
+   "expect": 7641,
+   "name": "fuzz 84"
+  },
+  {
+   "data": "908a42fac638543799ae80868bbc9f2e5d669351c404",
+   "expect": 6190,
+   "name": "fuzz 85"
+  },
+  {
+   "data": "820108bb756d672ee30e4e88b2d989741cd9f49396",
+   "expect": 33620,
+   "name": "fuzz 86"
+  },
+  {
+   "data": "19f37a0e1b5696d8137c98d59e4c45304244554e9989af08f450161cd7cf81512e17f8b46dca",
+   "expect": 20919,
+   "name": "fuzz 87"
+  },
+  {
+   "data": "9c8bf072ecab945fc4696ccbec2eebfc9d61eb2c712894ec2348",
+   "expect": 13993,
+   "name": "fuzz 88"
+  },
+  {
+   "data": "",
+   "expect": 65535,
+   "name": "fuzz 89"
+  },
+  {
+   "data": "7f4643f9239b21b7c81beb10af",
+   "expect": 38208,
+   "name": "fuzz 90"
+  },
+  {
+   "data": "c6beabe4e413102812dfabe72421a53539a6c7f111287385b09b60777942d1d7",
+   "expect": 11920,
+   "name": "fuzz 91"
+  },
+  {
+   "data": "13970bf6b0b3dc3c8792c49d2c55aa71e1d10c7cc141549f23da42930770056368d0f569277c21",
+   "expect": 4709,
+   "name": "fuzz 92"
+  },
+  {
+   "data": "9110e56b4261066a399d0be0bdebffe6a8",
+   "expect": 38247,
+   "name": "fuzz 93"
+  },
+  {
+   "data": "199e3f8ccebf6af61b47e7c6504ad3829ea2aa",
+   "expect": 64928,
+   "name": "fuzz 94"
+  },
+  {
+   "data": "1ef81ffb44d70e099fa158778e864c04fefedba38756bfec",
+   "expect": 31138,
+   "name": "fuzz 95"
+  },
+  {
+   "data": "d8ddd396435bcf",
+   "expect": 16687,
+   "name": "fuzz 96"
+  },
+  {
+   "data": "8891418ae1a59865033537610abfacbe3f1361cf6f8816a6a9a97b98c0ea3bbd1cb8a0b7",
+   "expect": 50009,
+   "name": "fuzz 97"
+  },
+  {
+   "data": "16d32641831d2951416a4e",
+   "expect": 34578,
+   "name": "fuzz 98"
+  },
+  {
+   "data": "a791f753a6d1cf2244db65845d568381",
+   "expect": 24558,
+   "name": "fuzz 99"
+  },
+  {
+   "data": "dd2881f1d1e9584feea8926ce94e09ba1eb6e473ab89486a",
+   "expect": 2928,
+   "name": "fuzz 100"
+  },
+  {
+   "data": "b2786fb598ab36929457a1dedbb68b2f8d0a05fd27a999e4bb311990f9c0d6e61c",
+   "expect": 23416,
+   "name": "fuzz 101"
+  },
+  {
+   "data": "01d33a931cf72bd4946bfc108004d06d69319917a5e26cff3c0ebe26a9c8a43bfc208107a7f2",
+   "expect": 5984,
+   "name": "fuzz 102"
+  },
+  {
+   "data": "f0c139a1e1de976559cb1c59bac211e0cd2b8139dfc00055224da5ec34060629",
+   "expect": 59564,
+   "name": "fuzz 103"
+  },
+  {
+   "data": "51be49cebf6b4b4a1b32cb34d619ced919eb1db2ecf35e14999dd44cb2f9bd8e938a902d23",
+   "expect": 9874,
+   "name": "fuzz 104"
+  },
+  {
+   "data": "e9e95e85",
+   "expect": 46992,
+   "name": "fuzz 105"
+  },
+  {
+   "data": "1362903d676e544759609016e461432db98e567bd71bde1f1152cf8fdd09cdab0dad9a5c90fa49",
+   "expect": 48322,
+   "name": "fuzz 106"
+  },
+  {
+   "data": "efe22a0fb7fef70f15d6818c45a910f3385e82c0d34877a87011ef77a36780abd37e9d",
+   "expect": 20180,
+   "name": "fuzz 107"
+  },
+  {
+   "data": "cff6faf48d2a43edd7987a5c17b9715242a25a2d6e331eba1f2b0c0cd9b8c2ab8cb7771c7f08b9",
+   "expect": 23493,
+   "name": "fuzz 108"
+  },
+  {
+   "data": "6517e53b33cb9f803ce7",
+   "expect": 42361,
+   "name": "fuzz 109"
+  },
+  {
+   "data": "ff08256e53fa12232e402f437b26cac4e28fef770b40d841a44d440c99e40554ebc2a4c7",
+   "expect": 1110,
+   "name": "fuzz 110"
+  },
+  {
+   "data": "",
+   "expect": 65535,
+   "name": "fuzz 111"
+  },
+  {
+   "data": "6df1378613375f19e97a73f4947a4e98b2e787866e85319dfe2b4a",
+   "expect": 34040,
+   "name": "fuzz 112"
+  },
+  {
+   "data": "88ede61ee4171377d7d76e80005dfab126f200aa97f745726d2f191babe5",
+   "expect": 8391,
+   "name": "fuzz 113"
+  },
+  {
+   "data": "0c40063020604cca144d5f65609d419ab4576aa4952efa6da952d9fba32735e846c876",
+   "expect": 41659,
+   "name": "fuzz 114"
+  },
+  {
+   "data": "f2",
+   "expect": 3583,
+   "name": "fuzz 115"
+  },
+  {
+   "data": "b46ac4648d5a94d28d52fef97664aea02749ab8d9f6ce872",
+   "expect": 22779,
+   "name": "fuzz 116"
+  },
+  {
+   "data": "b324f73c507cee95fdf60d5c9cea3c34f0dedaccd7fe738ac89f50c340fc",
+   "expect": 49285,
+   "name": "fuzz 117"
+  },
+  {
+   "data": "889f9651828716347ed0",
+   "expect": 51586,
+   "name": "fuzz 118"
+  },
+  {
+   "data": "8f2fa56d1d3113dbdce513780d8baefc0c7d995257374fd202c5cc629f5d8f3b21d5874e606fb0",
+   "expect": 59714,
+   "name": "fuzz 119"
+  }
+ ],
+ "fields": [
+  {
+   "data": "",
+   "expect": {
+    "ok": {}
+   },
+   "name": "empty"
+  },
+  {
+   "data": "089601",
+   "expect": {
+    "ok": {
+     "1": "150"
+    }
+   },
+   "name": "varint field"
+  },
+  {
+   "data": "0001",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "zero field number"
+  },
+  {
+   "data": "08010802",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "duplicate field"
+  },
+  {
+   "data": "0b",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "wire type 3"
+  },
+  {
+   "data": "0c",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "wire type 4"
+  },
+  {
+   "data": "0e",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "wire type 6"
+  },
+  {
+   "data": "0f",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "wire type 7"
+  },
+  {
+   "data": "090000000000000000",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "0000000000000000"
+     }
+    }
+   },
+   "name": "fixed64"
+  },
+  {
+   "data": "0900000000000000",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fixed64 truncated"
+  },
+  {
+   "data": "0d00000000",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "00000000"
+     }
+    }
+   },
+   "name": "fixed32"
+  },
+  {
+   "data": "0d000000",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fixed32 truncated"
+  },
+  {
+   "data": "1203616263",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": "616263"
+     }
+    }
+   },
+   "name": "bytes field"
+  },
+  {
+   "data": "1204616263",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "bytes field truncated"
+  },
+  {
+   "data": "1200",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": ""
+     }
+    }
+   },
+   "name": "bytes field, empty"
+  },
+  {
+   "data": "12808080800161",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "size beyond the data"
+  },
+  {
+   "data": "80",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "truncated tag"
+  },
+  {
+   "data": "0880",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "truncated value"
+  },
+  {
+   "data": "ffffffffffffffffffff",
+   "expect": {
+    "error": "oversized varint"
+   },
+   "name": "oversized tag"
+  },
+  {
+   "data": "08ffffffffffffffffff7f",
+   "expect": {
+    "ok": {
+     "1": "1180591620717411303423"
+    }
+   },
+   "name": "70-bit varint"
+  },
+  {
+   "data": "ffffffffffffffffff7f01",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "field number 2^63"
+  },
+  {
+   "data": "257b59ba2e1156a0b5d0885477a7",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": "56a0b5d0885477a7"
+     },
+     "4": {
+      "bytes": "7b59ba2e"
+     }
+    }
+   },
+   "name": "fuzz 0"
+  },
+  {
+   "data": "",
+   "expect": {
+    "ok": {}
+   },
+   "name": "fuzz 1"
+  },
+  {
+   "data": "10b5dbefb7fd92d7f53f",
+   "expect": {
+    "ok": {
+     "2": "4605876851133115829"
+    }
+   },
+   "name": "fuzz 2"
+  },
+  {
+   "data": "108e0f089e0320da1010c60218e21c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 3"
+  },
+  {
+   "data": "2202a46605112220d13205cdf37d62c72bb28068c6",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 4"
+  },
+  {
+   "data": "eefb57a2",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 5"
+  },
+  {
+   "data": "1889c59298bed5f5b443",
+   "expect": {
+    "ok": {
+     "3": "4857649706832274057"
+    }
+   },
+   "name": "fuzz 6"
+  },
+  {
+   "data": "10b60c08e90f28e20a10ae1e",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 7"
+  },
+  {
+   "data": "2a0687679def2f1e",
+   "expect": {
+    "ok": {
+     "5": {
+      "bytes": "87679def2f1e"
+     }
+    }
+   },
+   "name": "fuzz 8"
+  },
+  {
+   "data": "911179711e",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 9"
+  },
+  {
+   "data": "10b2b18de3fa8ec7a4e70118dfd3c2a0c2c28397a501109ad1edc7bcb7f89df701",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 10"
+  },
+  {
+   "data": "18801f10f602",
+   "expect": {
+    "ok": {
+     "2": "374",
+     "3": "3968"
+    }
+   },
+   "name": "fuzz 11"
+  },
+  {
+   "data": "0147331c5c398732d81a048279cce2",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 12"
+  },
+  {
+   "data": "fa6ed4",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 13"
+  },
+  {
+   "data": "20bdc48efa8ab58ef51e10ac86f79fa5df99e01e10c7bb8fbbd7fea2a75f28cba2a6f2fac1ebfc0f08cac9efc4e8fefdad9101",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 14"
+  },
+  {
+   "data": "20d70508c20608921018d01e",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 15"
+  },
+  {
+   "data": "0362c47566308ab5f8f5b9d5b9999832217e8a99c98795bd2b",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 16"
+  },
+  {
+   "data": "ea545f213f8dd6",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 17"
+  },
+  {
+   "data": "28b790e295d6bee08d4708efccc7f0f0b0cab37f20b1e4aee6bde395892d18ca8dd2b382fdbb840b20a2f7bda4bb8a90ccef01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 18"
+  },
+  {
+   "data": "08f60928c61b18ec05",
+   "expect": {
+    "ok": {
+     "1": "1270",
+     "3": "748",
+     "5": "3526"
+    }
+   },
+   "name": "fuzz 19"
+  },
+  {
+   "data": "08d19288c8d4ac8394ea44",
+   "expect": {
+    "ok": {
+     "1": "634838677201881270609"
+    }
+   },
+   "name": "fuzz 20"
+  },
+  {
+   "data": "c53f0fd668f88a4ebfc7fd",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 21"
+  },
+  {
+   "data": "18fdeeb9e9dcbafad751289fcc9ff39284d7cc1b08cff7bffac2dd8acfe501",
+   "expect": {
+    "ok": {
+     "1": "16545709274900200399",
+     "3": "5886180342476207997",
+     "5": "1988722008043021855"
+    }
+   },
+   "name": "fuzz 22"
+  },
+  {
+   "data": "28c40b",
+   "expect": {
+    "ok": {
+     "5": "1476"
+    }
+   },
+   "name": "fuzz 23"
+  },
+  {
+   "data": "0dcb2eb22b30b1ec8ad4f8b081bcf30a3a0820f8f8eb3596108509ebf455cb4d77a202",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 24"
+  },
+  {
+   "data": "2e3f0879d7b3243e1ae4d499",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 25"
+  },
+  {
+   "data": "20d2a2b2dd8bb1fab0b40108d2f5bae4bbecafa9ed0108baebe7d2c4a7f2c3d101",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 26"
+  },
+  {
+   "data": "28ad0320f50220c70c20b41520c902",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 27"
+  },
+  {
+   "data": "0a00",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": ""
+     }
+    }
+   },
+   "name": "fuzz 28"
+  },
+  {
+   "data": "8470afcb",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 29"
+  },
+  {
+   "data": "0896d583c8b097e2b878",
+   "expect": {
+    "ok": {
+     "1": "8678868293810973334"
+    }
+   },
+   "name": "fuzz 30"
+  },
+  {
+   "data": "289e19",
+   "expect": {
+    "ok": {
+     "5": "3230"
+    }
+   },
+   "name": "fuzz 31"
+  },
+  {
+   "data": "115d1a0dcdd07efc0138a48c82e8e3fecbd2894f",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": "5d1a0dcdd07efc01"
+     },
+     "7": "729341405363657803300"
+    }
+   },
+   "name": "fuzz 32"
+  },
+  {
+   "data": "a432fe537d6f",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 33"
+  },
+  {
+   "data": "2097b18fb5dcbe97dae201",
+   "expect": {
+    "ok": {
+     "4": "16335785058560628887"
+    }
+   },
+   "name": "fuzz 34"
+  },
+  {
+   "data": "18d91620ff1718ee0d089b19",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 35"
+  },
+  {
+   "data": "09a721e7b367f0463021456d84461d32fc30",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "a721e7b367f04630"
+     },
+     "4": {
+      "bytes": "456d84461d32fc30"
+     }
+    }
+   },
+   "name": "fuzz 36"
+  },
+  {
+   "data": "7e270230d3a1",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 37"
+  },
+  {
+   "data": "28e4f7dfc5aae3dcc0cf0128adfea6d2d99bbcabae0128a2c290cef6ec9e929101",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 38"
+  },
+  {
+   "data": "28e50118870228800428b61a08b919",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 39"
+  },
+  {
+   "data": "0d42679fc8",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "42679fc8"
+     }
+    }
+   },
+   "name": "fuzz 40"
+  },
+  {
+   "data": "8b5dd3f13cf3c41dc2",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 41"
+  },
+  {
+   "data": "18da88e4c699a8c2e01208bff787edb0c3c7e8ee01289fd581dce6c2c5ce16",
+   "expect": {
+    "ok": {
+     "1": "17208568752701045695",
+     "3": "1351371540529742938",
+     "5": "1629482925726657183"
+    }
+   },
+   "name": "fuzz 42"
+  },
+  {
+   "data": "18820a10eb07",
+   "expect": {
+    "ok": {
+     "2": "1003",
+     "3": "1282"
+    }
+   },
+   "name": "fuzz 43"
+  },
+  {
+   "data": "320634a03e9d4c2e22078becbe1ffc23b6",
+   "expect": {
+    "ok": {
+     "4": {
+      "bytes": "8becbe1ffc23b6"
+     },
+     "6": {
+      "bytes": "34a03e9d4c2e"
+     }
+    }
+   },
+   "name": "fuzz 44"
+  },
+  {
+   "data": "51f6e2844fc26a978359963682",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 45"
+  },
+  {
+   "data": "18a9b2c08a83dc8ffe2c28f7c5bed7eba4c18b44",
+   "expect": {
+    "ok": {
+     "3": "3241534964420843817",
+     "5": "4906395982946607863"
+    }
+   },
+   "name": "fuzz 46"
+  },
+  {
+   "data": "08b51a",
+   "expect": {
+    "ok": {
+     "1": "3381"
+    }
+   },
+   "name": "fuzz 47"
+  },
+  {
+   "data": "10cdb5979ea1b9cd9eca7a11399635754629927d208aeff3dbaef29df4f5383b7e4b7aee",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 48"
+  },
+  {
+   "data": "76e5dd593824644fc1",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 49"
+  },
+  {
+   "data": "2085bea094eda094de2608828999e18bd4a5ab8e0118ebc4c8db97d6aaae3218b2ccb39f9de1f782f601089bdaddd282cedab249",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 50"
+  },
+  {
+   "data": "08b11510c41320e21e108d1c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 51"
+  },
+  {
+   "data": "2593872b1009905f611b2fea3fc63b08ddc607",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 52"
+  },
+  {
+   "data": "f1f9",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 53"
+  },
+  {
+   "data": "10b6d6bdecd68894f3f70110c090a692b0d8cc92b60110e580c0d994efe4ba880120bc98c6f2e28b9baea10108b2ecfcd89284828a60",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 54"
+  },
+  {
+   "data": "18c61308f506208a0208d90b",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 55"
+  },
+  {
+   "data": "0a071dd47ab5502e1c1082c7dfd4dec1f2dcbf7d23a0cff0ac",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 56"
+  },
+  {
+   "data": "e947e2bc500ac643f518",
+   "expect": {
+    "ok": {
+     "1149": {
+      "bytes": "e2bc500ac643f518"
+     }
+    }
+   },
+   "name": "fuzz 57"
+  },
+  {
+   "data": "20bfe287eecbf6a9a82b2087befdf3aacfc498d4011088d9a389cd8ab0ab8a010882e4d7c4fdd7e2f59201",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 58"
+  },
+  {
+   "data": "20921728860a",
+   "expect": {
+    "ok": {
+     "4": "2962",
+     "5": "1286"
+    }
+   },
+   "name": "fuzz 59"
+  },
+  {
+   "data": "038d2d2f681a0a487fabd09dc81fc209a30127f2661bbef2130d",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 60"
+  },
+  {
+   "data": "9f00c854",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 61"
+  },
+  {
+   "data": "088ea3d094dde8ddb4a40128d38aa6d0f5eab1f42a1085959c869797bcbe9201",
+   "expect": {
+    "ok": {
+     "1": "11847131436544168334",
+     "2": "10555576305901308549",
+     "5": "3091940322176501075"
+    }
+   },
+   "name": "fuzz 62"
+  },
+  {
+   "data": "08890128b90b",
+   "expect": {
+    "ok": {
+     "1": "137",
+     "5": "1465"
+    }
+   },
+   "name": "fuzz 63"
+  },
+  {
+   "data": "021122709ab820734db70db31e85cf",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 64"
+  },
+  {
+   "data": "d27716f8bd569c3f4ba0603436",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 65"
+  },
+  {
+   "data": "08f0cc97c49eaee491ce0108ab81aecdf1aa83871108cdc8988487f7d1ce0a1081b3e5869ac1fb8e2d",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 66"
+  },
+  {
+   "data": "18a81e289a05",
+   "expect": {
+    "ok": {
+     "3": "3880",
+     "5": "666"
+    }
+   },
+   "name": "fuzz 67"
+  },
+  {
+   "data": "2bed48eabf0311c356751d54b852bc",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 68"
+  },
+  {
+   "data": "34477dcdf54158ed5ec7bc",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 69"
+  },
+  {
+   "data": "18b1ef9294b7d0ecd09e0128f4aa96dacec3dbd20f20a5d3ddb9e499a2fcc601",
+   "expect": {
+    "ok": {
+     "3": "11430613606874789809",
+     "4": "14337359833273428389",
+     "5": "1127428352211522932"
+    }
+   },
+   "name": "fuzz 70"
+  },
+  {
+   "data": "08fd0310901c20b60308b41c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 71"
+  },
+  {
+   "data": "0b344e7232",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 72"
+  },
+  {
+   "data": "6995f5cf",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 73"
+  },
+  {
+   "data": "10c2d9c2aaafc68480c20118aad1a4fea2d9fdec1e",
+   "expect": {
+    "ok": {
+     "2": "13979193253431389378",
+     "3": "2223079239329589418"
+    }
+   },
+   "name": "fuzz 74"
+  },
+  {
+   "data": "10f21820bb1520d20d10ac1b",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 75"
+  },
+  {
+   "data": "295e506e5f00ffb35b0bd8fdd4b3",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 76"
+  },
+  {
+   "data": "8e3d4e865d2be1957bf7",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 77"
+  },
+  {
+   "data": "1085c5e5ffdacde1fe43",
+   "expect": {
+    "ok": {
+     "2": "4899219775310881413"
+    }
+   },
+   "name": "fuzz 78"
+  },
+  {
+   "data": "08d10f10cc08",
+   "expect": {
+    "ok": {
+     "1": "2001",
+     "2": "1100"
+    }
+   },
+   "name": "fuzz 79"
+  },
+  {
+   "data": "23b686de01",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 80"
+  },
+  {
+   "data": "2612ef7fe3d766a09b5f",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 81"
+  },
+  {
+   "data": "20b9aaa0ada2ba82f03a08cfd7b4aef8d88e84c10108b0a089d8c3d1bcb521",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 82"
+  },
+  {
+   "data": "109f12",
+   "expect": {
+    "ok": {
+     "2": "2335"
+    }
+   },
+   "name": "fuzz 83"
+  },
+  {
+   "data": "039327b05c01fdcb3bbccc15e970",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 84"
+  },
+  {
+   "data": "54af5067a91a7f33c703",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 85"
+  },
+  {
+   "data": "08b0be84c7ed99dceb7008c8c69bb8e5a7c48bf601",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 86"
+  },
+  {
+   "data": "20e91b10eb04",
+   "expect": {
+    "ok": {
+     "2": "619",
+     "4": "3561"
+    }
+   },
+   "name": "fuzz 87"
+  },
+  {
+   "data": "1927bf15461f090d412d9a34842215",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 88"
+  },
+  {
+   "data": "07ca9428f4",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 89"
+  },
+  {
+   "data": "10a5fd95d3e9e6c8f5cf0110c5b3fb8ad7cc92c7dc0120d4959997ccc988fdbf0110d1dec4a8bfc3fac88801",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 90"
+  },
+  {
+   "data": "08f30e189f0b18cc1420830f288a01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 91"
+  },
+  {
+   "data": "28b3de80efaeae9eff81732b4e3b5ac0",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 92"
+  },
+  {
+   "data": "3266",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 93"
+  },
+  {
+   "data": "18f7b7a785b8e1cdbff501188a8bbed9a8eddfe19901108eb188c5b2eaaf974c0882c2a7dbc5e396bee801",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 94"
+  },
+  {
+   "data": "08de0e20801a28c50328e509",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 95"
+  },
+  {
+   "data": "2b786cb95218c5a3b4c4d3bfcac984620b812f8065",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 96"
+  },
+  {
+   "data": "96d4e43f141aa3c4a236818aa3",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 97"
+  },
+  {
+   "data": "10c7eef58b87c4c7876410f49db4b7afe1eaa45618d2e0d7a1cb96a9a8c001",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 98"
+  },
+  {
+   "data": "20d41b",
+   "expect": {
+    "ok": {
+     "4": "3540"
+    }
+   },
+   "name": "fuzz 99"
+  },
+  {
+   "data": "8b",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 100"
+  },
+  {
+   "data": "",
+   "expect": {
+    "ok": {}
+   },
+   "name": "fuzz 101"
+  },
+  {
+   "data": "20aec79fea91fc82c0e201",
+   "expect": {
+    "ok": {
+     "4": "16321058111077475246"
+    }
+   },
+   "name": "fuzz 102"
+  },
+  {
+   "data": "181410b504",
+   "expect": {
+    "ok": {
+     "2": "565",
+     "3": "20"
+    }
+   },
+   "name": "fuzz 103"
+  },
+  {
+   "data": "2def253bf5",
+   "expect": {
+    "ok": {
+     "5": {
+      "bytes": "ef253bf5"
+     }
+    }
+   },
+   "name": "fuzz 104"
+  },
+  {
+   "data": "1dde",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 105"
+  },
+  {
+   "data": "20e3f28e8bcadfc8c55c",
+   "expect": {
+    "ok": {
+     "4": "6668462141686921571"
+    }
+   },
+   "name": "fuzz 106"
+  },
+  {
+   "data": "28b31a28c20718971b08df0a28f207",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 107"
+  },
+  {
+   "data": "30c0c1e4c690bbe1d89862",
+   "expect": {
+    "ok": {
+     "6": "905669810106758930624"
+    }
+   },
+   "name": "fuzz 108"
+  },
+  {
+   "data": "8a63504a",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 109"
+  },
+  {
+   "data": "08f5ece6d1e5faf0fca80128bfeeb2e69ba5db9a7528fc8dcde1d69ef0b69901",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 110"
+  },
+  {
+   "data": "20fb13188f02",
+   "expect": {
+    "ok": {
+     "3": "271",
+     "4": "2555"
+    }
+   },
+   "name": "fuzz 111"
+  },
+  {
+   "data": "098029940c217feabf35e0c3bf511a03665077",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "8029940c217feabf"
+     },
+     "3": {
+      "bytes": "665077"
+     },
+     "6": {
+      "bytes": "e0c3bf51"
+     }
+    }
+   },
+   "name": "fuzz 112"
+  },
+  {
+   "data": "f8dc29fa3577cc10588f868d",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 113"
+  },
+  {
+   "data": "08b5ba8bbf9cf8968ecc0110ffee80cca0e7bf9053",
+   "expect": {
+    "ok": {
+     "1": "14707731370925546805",
+     "2": "5990068129135343487"
+    }
+   },
+   "name": "fuzz 114"
+  },
+  {
+   "data": "209412",
+   "expect": {
+    "ok": {
+     "4": "2324"
+    }
+   },
+   "name": "fuzz 115"
+  },
+  {
+   "data": "251224980e",
+   "expect": {
+    "ok": {
+     "4": {
+      "bytes": "1224980e"
+     }
+    }
+   },
+   "name": "fuzz 116"
+  },
+  {
+   "data": "304121ea5465",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 117"
+  },
+  {
+   "data": "20e5b6e8f0be82b59b88011884dad8a9d3bed3fe11188e91f2a5dc9599f6dd0108e1efe7b9f98df68cb401",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 118"
+  },
+  {
+   "data": "08ed1410c50518fe0f",
+   "expect": {
+    "ok": {
+     "1": "2669",
+     "2": "709",
+     "3": "2046"
+    }
+   },
+   "name": "fuzz 119"
+  },
+  {
+   "data": "1d0f948ff815b80d46b038d8d8adbaaec0b387e31a08b6f5d8d2acacbca99059",
+   "expect": {
+    "ok": {
+     "1": "822056379139375905462",
+     "2": {
+      "bytes": "b80d46b0"
+     },
+     "3": {
+      "bytes": "0f948ff8"
+     },
+     "7": "246945541929518722136"
+    }
+   },
+   "name": "fuzz 120"
+  },
+  {
+   "data": "1cbaaaeb2d9af93cfe0631",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 121"
+  },
+  {
+   "data": "10aec6d4cf9a8ba3a2e901",
+   "expect": {
+    "ok": {
+     "2": "16808714025984926510"
+    }
+   },
+   "name": "fuzz 122"
+  },
+  {
+   "data": "18e80320970d28f90808dc0108b518",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 123"
+  },
+  {
+   "data": "2522aa486729d7e7c596ea1809f2",
+   "expect": {
+    "ok": {
+     "4": {
+      "bytes": "22aa4867"
+     },
+     "5": {
+      "bytes": "d7e7c596ea1809f2"
+     }
+    }
+   },
+   "name": "fuzz 124"
+  },
+  {
+   "data": "00924ea893952c2263",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 125"
+  },
+  {
+   "data": "20dcabaef0b39ee7b6ff0108a49cc684f6dc99887d28c39cbb98cba79af55028cf91f2b9f8afba8ab101089ccaf2a8a58cd4a08401",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 126"
+  },
+  {
+   "data": "18c61110911008c70b08ec14",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 127"
+  },
+  {
+   "data": "2a077e495d6aaa225b19823918a6db0b02e109dd8942792655738a38aeaeb6bdeda5b19ed741",
+   "expect": {
+    "ok": {
+     "1": {
+      "bytes": "dd8942792655738a"
+     },
+     "3": {
+      "bytes": "823918a6db0b02e1"
+     },
+     "5": {
+      "bytes": "7e495d6aaa225b"
+     },
+     "7": "605805298380440442670"
+    }
+   },
+   "name": "fuzz 128"
+  },
+  {
+   "data": "e99ff8ee0906861d33",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 129"
+  },
+  {
+   "data": "28c7c184c2cc8fa78b0518f7e5da98e19ab3fa3608c1fbddbff3d08d808b0118f788a39adce4ebff6028a0ac9e85ad88b3fef501",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 130"
+  },
+  {
+   "data": "209b1610951e10ea0920900c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 131"
+  },
+  {
+   "data": "23dc76e8b6232937d061",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 132"
+  },
+  {
+   "data": "29e6",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 133"
+  },
+  {
+   "data": "08c2a3a2d7bcd9fbe6be0108eadbd8c3b394d6abab01108aaefdc78297c7d16708e5c3eafed1c0e399a701",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 134"
+  },
+  {
+   "data": "208408",
+   "expect": {
+    "ok": {
+     "4": "1028"
+    }
+   },
+   "name": "fuzz 135"
+  },
+  {
+   "data": "1dbe747079",
+   "expect": {
+    "ok": {
+     "3": {
+      "bytes": "be747079"
+     }
+    }
+   },
+   "name": "fuzz 136"
+  },
+  {
+   "data": "8af523c21c8d4ad1",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 137"
+  },
+  {
+   "data": "20cbe3c0ecc792cd93f30110d6ffbbfedb93cbe7db0110c091cdc2cfdea9c07e18acf3c7d7b7c686fdc50108fda7dd95a2c2d4cd7c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 138"
+  },
+  {
+   "data": "20ea1108921e10c30608b108",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 139"
+  },
+  {
+   "data": "09d9bab14619a988551bf3dad1ef1201ba",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 140"
+  },
+  {
+   "data": "4258c415",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 141"
+  },
+  {
+   "data": "0890f4daa0d0eaffe03d289de9c28dcbfad9821128b0b7b6918bbf8f8652",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 142"
+  },
+  {
+   "data": "18b01c10c60110ce17",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 143"
+  },
+  {
+   "data": "1a00",
+   "expect": {
+    "ok": {
+     "3": {
+      "bytes": ""
+     }
+    }
+   },
+   "name": "fuzz 144"
+  },
+  {
+   "data": "60ed6e7544",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 145"
+  },
+  {
+   "data": "20c490b686deedfeef37",
+   "expect": {
+    "ok": {
+     "4": "4026213041234085956"
+    }
+   },
+   "name": "fuzz 146"
+  },
+  {
+   "data": "08e21f108b1f288c0f18910d18ef06",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 147"
+  },
+  {
+   "data": "119263273723e94b2c395e8ac1f32d3a32db2526b105d9",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": "9263273723e94b2c"
+     },
+     "4": {
+      "bytes": "26b105d9"
+     },
+     "7": {
+      "bytes": "5e8ac1f32d3a32db"
+     }
+    }
+   },
+   "name": "fuzz 148"
+  },
+  {
+   "data": "1b0d6082f6",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 149"
+  },
+  {
+   "data": "28a7d691aad3d29f8f1318ada0c0f5d6f08fcdf401",
+   "expect": {
+    "ok": {
+     "3": "17625469933988089901",
+     "5": "1377677715330853671"
+    }
+   },
+   "name": "fuzz 150"
+  },
+  {
+   "data": "08fa03",
+   "expect": {
+    "ok": {
+     "1": "506"
+    }
+   },
+   "name": "fuzz 151"
+  },
+  {
+   "data": "0125f0bc7627965d582a0179",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 152"
+  },
+  {
+   "data": "cb62d1c26a3567",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 153"
+  },
+  {
+   "data": "20f9ecd69c9bb6a4a8a00110f4d3cef6e4edc4abe20108feb5f7b3d6b2f4aec80118b6a993f2bf908b905620a5c2aee0c6ffc0bfb301",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 154"
+  },
+  {
+   "data": "20a20d",
+   "expect": {
+    "ok": {
+     "4": "1698"
+    }
+   },
+   "name": "fuzz 155"
+  },
+  {
+   "data": "2b66ec682a11f56728d8c9b852ac0d31415c040bacd0acce",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 156"
+  },
+  {
+   "data": "de",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 157"
+  },
+  {
+   "data": "08fdecabf2879282c1aa0118d48299d491f6e1d14610bd94d5f7908e949573289e8da3aeb3e1e5d0252084faeece89f0bfe9f701",
+   "expect": {
+    "ok": {
+     "1": "12286392150107289213",
+     "2": "8298533709896043069",
+     "3": "5090061198582759764",
+     "4": "17857616400279649540",
+     "5": "2711614525056534174"
+    }
+   },
+   "name": "fuzz 158"
+  },
+  {
+   "data": "28ce0f",
+   "expect": {
+    "ok": {
+     "5": "1998"
+    }
+   },
+   "name": "fuzz 159"
+  },
+  {
+   "data": "3137e96a3d3868de210be6ef4fc73d469120cd0975ffb3649ec16a3c",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 160"
+  },
+  {
+   "data": "665f45a6",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 161"
+  },
+  {
+   "data": "2889e69f96abaaadb7f70118ed848c89b8a7cc829901",
+   "expect": {
+    "ok": {
+     "3": "11026273394325914221",
+     "5": "17829387341597766409"
+    }
+   },
+   "name": "fuzz 162"
+  },
+  {
+   "data": "18d71c08a50628dd1720e717",
+   "expect": {
+    "ok": {
+     "1": "805",
+     "3": "3671",
+     "4": "3047",
+     "5": "3037"
+    }
+   },
+   "name": "fuzz 163"
+  },
+  {
+   "data": "2b0ea6aaca",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 164"
+  },
+  {
+   "data": "18a906dfa60c3ba2d144",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 165"
+  },
+  {
+   "data": "08e5c2a8e9aef9a1b8800108a0b2fa9bb2e7a38bf30110f7a3e7c8efe3fd8456",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 166"
+  },
+  {
+   "data": "20b902",
+   "expect": {
+    "ok": {
+     "4": "313"
+    }
+   },
+   "name": "fuzz 167"
+  },
+  {
+   "data": "030a377d65",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 168"
+  },
+  {
+   "data": "8302b3660ba21d7bd9404e5027",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 169"
+  },
+  {
+   "data": "20d694a78fcc9494e8a00128e085ade5d7c3bb843e20aa89de94b2d4aee83208fe84f1a7faedb2cffa0108c4f5ebf5c9faadedde01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 170"
+  },
+  {
+   "data": "18db1728951b28d61b",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 171"
+  },
+  {
+   "data": "21f2a76dbfe2304de810bbad86e7a5b6dd94f83515dde163ab2345962111",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 172"
+  },
+  {
+   "data": "dc69",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 173"
+  },
+  {
+   "data": "20f6b4a2e3f99fb0f85720eff3dd82a0d0f2bcb7011087d5d7a289bc82a27c1085d1bf83ada5d4f70a",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 174"
+  },
+  {
+   "data": "10f40a18ce19",
+   "expect": {
+    "ok": {
+     "2": "1396",
+     "3": "3278"
+    }
+   },
+   "name": "fuzz 175"
+  },
+  {
+   "data": "0b557ca38c35c3929cc40a08955d0918df2d1e1e2d5826084b",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 176"
+  },
+  {
+   "data": "51747940d4b2f9",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 177"
+  },
+  {
+   "data": "20aca6c89ea4cdcae9cd01",
+   "expect": {
+    "ok": {
+     "4": "14831244633753916204"
+    }
+   },
+   "name": "fuzz 178"
+  },
+  {
+   "data": "28e20d280b28d11b08bd1f08ec0c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 179"
+  },
+  {
+   "data": "10869896a4b6e2affff8071b86f11c932a03232a702d326f291b",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 180"
+  },
+  {
+   "data": "f78af4fdad95eb68f548868268",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 181"
+  },
+  {
+   "data": "08aeb8859381dca8bce20120cfdf859488e98cf014",
+   "expect": {
+    "ok": {
+     "1": "16318972333041736750",
+     "4": "1504258662061928399"
+    }
+   },
+   "name": "fuzz 182"
+  },
+  {
+   "data": "10a30828db1f08ba11",
+   "expect": {
+    "ok": {
+     "1": "2234",
+     "2": "1059",
+     "5": "4059"
+    }
+   },
+   "name": "fuzz 183"
+  },
+  {
+   "data": "530de12f59593bdbeca86520debde1bcd684efb7fc60",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 184"
+  },
+  {
+   "data": "a5eef423",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 185"
+  },
+  {
+   "data": "1081b1a795ca98e3e945",
+   "expect": {
+    "ok": {
+     "2": "5031519984873494657"
+    }
+   },
+   "name": "fuzz 186"
+  },
+  {
+   "data": "08d30a08dc1e288c0f",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 187"
+  },
+  {
+   "data": "2a0015f0595d330d52705fd3111fef85900fc427c0",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 188"
+  },
+  {
+   "data": "345883d24b",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 189"
+  },
+  {
+   "data": "28efa6a7d7b6f7fbd272",
+   "expect": {
+    "ok": {
+     "5": "8261272679712674671"
+    }
+   },
+   "name": "fuzz 190"
+  },
+  {
+   "data": "10a81208ae0f20f603208d05",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 191"
+  },
+  {
+   "data": "0990cc483c05850b683344bac960",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 192"
+  },
+  {
+   "data": "0c",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 193"
+  },
+  {
+   "data": "28d8f2f8d5d6b7e1e2820120a9e4e3fee0ac8bff8501188abb9c97cccbbe9ca701",
+   "expect": {
+    "ok": {
+     "3": "12049656079343623562",
+     "4": "9655204567504712233",
+     "5": "9423084843928795480"
+    }
+   },
+   "name": "fuzz 194"
+  },
+  {
+   "data": "28a60a",
+   "expect": {
+    "ok": {
+     "5": "1318"
+    }
+   },
+   "name": "fuzz 195"
+  },
+  {
+   "data": "115d65baa600e34dfb055b69e64e0ba6f8b5a1133de81c54",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 196"
+  },
+  {
+   "data": "e8",
+   "expect": {
+    "error": "truncated varint"
+   },
+   "name": "fuzz 197"
+  },
+  {
+   "data": "18aaf7f2f1ecd7eddfad0128998faccae28ffc8828",
+   "expect": {
+    "ok": {
+     "3": "12519926419733396394",
+     "5": "2887353260770527129"
+    }
+   },
+   "name": "fuzz 198"
+  },
+  {
+   "data": "28c110289b0920a11108f81b",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 199"
+  },
+  {
+   "data": "2b303062443090ee82c1ac89ecf7de7f191b794dac1444814d3db35b72d0",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 200"
+  },
+  {
+   "data": "",
+   "expect": {
+    "ok": {}
+   },
+   "name": "fuzz 201"
+  },
+  {
+   "data": "20b6b1b180f5dcbbeb44",
+   "expect": {
+    "ok": {
+     "4": "4960414716843022518"
+    }
+   },
+   "name": "fuzz 202"
+  },
+  {
+   "data": "08940e18b91b20891e",
+   "expect": {
+    "ok": {
+     "1": "1812",
+     "3": "3513",
+     "4": "3849"
+    }
+   },
+   "name": "fuzz 203"
+  },
+  {
+   "data": "28fbe08ebfa8aff6beec413db580b4da",
+   "expect": {
+    "ok": {
+     "5": "607336826044034560123",
+     "7": {
+      "bytes": "b580b4da"
+     }
+    }
+   },
+   "name": "fuzz 204"
+  },
+  {
+   "data": "5855eec9e332fcb338",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 205"
+  },
+  {
+   "data": "10d1a898b1d3bf8aee7720a782f2bfdedbceb06918c69df68794daf7c3b80110c5e9dc90c1ff8cb5d001",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 206"
+  },
+  {
+   "data": "108a1518f00418941108db16208314",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 207"
+  },
+  {
+   "data": "2203a20c252a04c151d1c820d5d1f6be86aec1e88a3e2954744e142f7bcb3c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 208"
+  },
+  {
+   "data": "23b976cdafc69d",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 209"
+  },
+  {
+   "data": "189fc7aef5d6a0d0f93c18eed9dfcdc7f4d7b1dd011881cfdc93a8b4e4fc830110ab93d0ae8af5f4b69e0108bff8f693baa1b9d102",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 210"
+  },
+  {
+   "data": "28c70528880920951e28a219",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 211"
+  },
+  {
+   "data": "0a08a8671c0ca850b63c3946af7e086b717c2d22002582fb2e69",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 212"
+  },
+  {
+   "data": "34",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 213"
+  },
+  {
+   "data": "18fcaca3d1cbbda7a0d30110d3908dd589cdf481960120d4948c9ed399eade1228bcefa4f0b4a0c3d8d80128a681d8f692acceb7ef01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 214"
+  },
+  {
+   "data": "18fa0928fb18289a1c18be05",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 215"
+  },
+  {
+   "data": "38ccc9a1cef9b3beecaf67237b120897308f96b2ce9fd19b92a67635b726df44",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 216"
+  },
+  {
+   "data": "a96e28452bd7315657670034fb",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 217"
+  },
+  {
+   "data": "28e6f8c3dcbeefa2a57a28d8e0add8aaa285d770",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 218"
+  },
+  {
+   "data": "20de0610f00808c21e28e107",
+   "expect": {
+    "ok": {
+     "1": "3906",
+     "2": "1136",
+     "4": "862",
+     "5": "993"
+    }
+   },
+   "name": "fuzz 219"
+  },
+  {
+   "data": "10f7e69fe2f7c0a4b8ff0d28dbfdbbc7d88dcdc0c8263950faad079a18bf84",
+   "expect": {
+    "ok": {
+     "2": "129086836680168043383",
+     "5": "355712652088261410523",
+     "7": {
+      "bytes": "50faad079a18bf84"
+     }
+    }
+   },
+   "name": "fuzz 220"
+  },
+  {
+   "data": "cea5fdf430cc8eb9",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 221"
+  },
+  {
+   "data": "18a9ced6e294fdf2bf850118baf9e6e7e0fae988810108a4fcbcf1e3be88c9d00128a9a8b7dfbef082f16c2081f5eee6bbf9cbc701",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 222"
+  },
+  {
+   "data": "20f71b",
+   "expect": {
+    "ok": {
+     "4": "3575"
+    }
+   },
+   "name": "fuzz 223"
+  },
+  {
+   "data": "21b8678bfd0a0da7db28b8a0cb9a92ff8cedcf0c13533200f92942d9235d73f3e480",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 224"
+  },
+  {
+   "data": "bc32cd",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 225"
+  },
+  {
+   "data": "08cbc0acd9a299caec7510fd95a1c3aa9dba8b5b08f29ed5f6cb81a0ffbc01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 226"
+  },
+  {
+   "data": "08e11610cd0818a41318b40918870c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 227"
+  },
+  {
+   "data": "259e673ab4",
+   "expect": {
+    "ok": {
+     "4": {
+      "bytes": "9e673ab4"
+     }
+    }
+   },
+   "name": "fuzz 228"
+  },
+  {
+   "data": "4e81187f9598ef",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 229"
+  },
+  {
+   "data": "2081dbbba493bdf9e1af01",
+   "expect": {
+    "ok": {
+     "4": "12665219366867889537"
+    }
+   },
+   "name": "fuzz 230"
+  },
+  {
+   "data": "18b51f08f509",
+   "expect": {
+    "ok": {
+     "1": "1269",
+     "3": "4021"
+    }
+   },
+   "name": "fuzz 231"
+  },
+  {
+   "data": "15cbd3424d038e83206830e7828d97b1dbcad4fa3a31804db1e18cecf988",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 232"
+  },
+  {
+   "data": "6f30ee45",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 233"
+  },
+  {
+   "data": "18e99ca6cdc4f9b198880108dceeb4ec81a4e89ef50108feabecc4878bafd70b10f7ffaeb186afa8e8da0120d29bcae9b5e487c6ac01",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 234"
+  },
+  {
+   "data": "108d1028eb0d28991c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 235"
+  },
+  {
+   "data": "0be5fbf592",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 236"
+  },
+  {
+   "data": "a4ca166e106f5c723637",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 237"
+  },
+  {
+   "data": "28d3d0a4aeeac1e7acff01",
+   "expect": {
+    "ok": {
+     "5": "18399911538347026515"
+    }
+   },
+   "name": "fuzz 238"
+  },
+  {
+   "data": "10f205208c1510aa06",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 239"
+  },
+  {
+   "data": "03e0f33dc33949ff49811d1200672b0a1995b81bae9eb0e0",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 240"
+  },
+  {
+   "data": "b5a0e70dc3ea221e5435",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 241"
+  },
+  {
+   "data": "0881cc86c2d1bcb8a59701",
+   "expect": {
+    "ok": {
+     "1": "10901774222074422785"
+    }
+   },
+   "name": "fuzz 242"
+  },
+  {
+   "data": "10cb0310801318bd0310b007",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 243"
+  },
+  {
+   "data": "15c6b73925bb20c6a1b59df1c09893af1b",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 244"
+  },
+  {
+   "data": "692f036e79de4f",
+   "expect": {
+    "error": "truncated field"
+   },
+   "name": "fuzz 245"
+  },
+  {
+   "data": "10fdcae8d5d8c18096f801",
+   "expect": {
+    "ok": {
+     "2": "17882670477566682493"
+    }
+   },
+   "name": "fuzz 246"
+  },
+  {
+   "data": "10f00d",
+   "expect": {
+    "ok": {
+     "2": "1776"
+    }
+   },
+   "name": "fuzz 247"
+  },
+  {
+   "data": "38ea80d4dfcfebfefcf66c23da4e84d2",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 248"
+  },
+  {
+   "data": "00c450ca5c3ea723b62d",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 249"
+  },
+  {
+   "data": "28e5aeafc1f6949aeb301098d2edeae190e8834d08e1b2efcac4affcfc530888a2d3b9e1d0d8955a",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 250"
+  },
+  {
+   "data": "28ac1528c014",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 251"
+  },
+  {
+   "data": "31d2f2aff32a6f11083194a8732583d9ff6010e4dd98d5ebf08afac13d3095b28cafabe5fef6ff1a",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 252"
+  },
+  {
+   "data": "058811e5bc",
+   "expect": {
+    "error": "zero field"
+   },
+   "name": "fuzz 253"
+  },
+  {
+   "data": "088083ee99bde8f7a83308a1b5ecf1a6e9b3967f1896c0bdfa87d3d4fcdb01089badf7c5a6b38ed05620a0b2e1e6e3cbec811c",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 254"
+  },
+  {
+   "data": "28d01220830f28e00908cc15",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 255"
+  },
+  {
+   "data": "22041a8839f7159e91a6c9",
+   "expect": {
+    "ok": {
+     "2": {
+      "bytes": "9e91a6c9"
+     },
+     "4": {
+      "bytes": "1a8839f7"
+     }
+    }
+   },
+   "name": "fuzz 256"
+  },
+  {
+   "data": "0cc17f4dc935b5e87ae196",
+   "expect": {
+    "error": "unsupported wire type"
+   },
+   "name": "fuzz 257"
+  },
+  {
+   "data": "20cec1e6c589c0e8e65c18e2b289f3fefbfcafa30110de8394a8dfb2f289f5012084a8a5bfd6b689ba7b10b0caa9d7e09e90f8c001",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 258"
+  },
+  {
+   "data": "089b1908eb10",
+   "expect": {
+    "error": "duplicate field"
+   },
+   "name": "fuzz 259"
+  }
+ ],
+ "meta": {
+  "python": "3.9.6",
+  "relay_sha256": "959938abc284cd9cc617b06de765ff825f8d20c979cf7c9ca8bcd3f6227a8b15",
+  "scapy": "2.6.1",
+  "state": {
+   "config": {
+    "interface": "en0",
+    "portal_ip": "192.0.2.20",
+    "ps5_ip": "192.0.2.10"
+   },
+   "own_mac": "02:00:00:00:00:01",
+   "portal_mac": "02:00:00:00:00:03",
+   "ps5_mac": "02:00:00:00:00:02"
+  },
+  "upstream": "https://github.com/atameric/ps5-portal-high-bitrate",
+  "upstream_commit": "4430daa",
+  "upstream_files": {
+   "portal_active_probe.py": "52c2c50d3f81a7cc133a5c3e71ac8ad83156264c3563354baf80584c4a641690",
+   "portal_auto.py": "a8f7ab3cfaa217f5bb8e17baba5425fa7200786f697e58f254ecc3613eeeabce",
+   "portal_auto_platform.py": "ec60eeb10a381f9ade6fb60914866a115899badf245632ff156bd44dbbdd7f0c",
+   "portal_windows_network.py": "1722d6ef45cb08351b397445ba9048f4935ca9f73cdcb6a4ceeba9ded5659642",
+   "protocol.py": "bb12d9545910edac7cd2305babd8850810a9eada1a7edbf4037640fb4baa4780"
+  }
+ },
+ "readvar": [
+  {
+   "data": "ff0001",
+   "expect": {
+    "pos": 2,
+    "value": "0"
+   },
+   "name": "value 0",
+   "pos": 1
+  },
+  {
+   "data": "ff0101",
+   "expect": {
+    "pos": 2,
+    "value": "1"
+   },
+   "name": "value 1",
+   "pos": 1
+  },
+  {
+   "data": "ff7f01",
+   "expect": {
+    "pos": 2,
+    "value": "127"
+   },
+   "name": "value 127",
+   "pos": 1
+  },
+  {
+   "data": "ff800101",
+   "expect": {
+    "pos": 3,
+    "value": "128"
+   },
+   "name": "value 128",
+   "pos": 1
+  },
+  {
+   "data": "ffff7f01",
+   "expect": {
+    "pos": 3,
+    "value": "16383"
+   },
+   "name": "value 16383",
+   "pos": 1
+  },
+  {
+   "data": "ff80800101",
+   "expect": {
+    "pos": 4,
+    "value": "16384"
+   },
+   "name": "value 16384",
+   "pos": 1
+  },
+  {
+   "data": "ff808080801001",
+   "expect": {
+    "pos": 6,
+    "value": "4294967296"
+   },
+   "name": "value 4294967296",
+   "pos": 1
+  },
+  {
+   "data": "ffffffffffffffffff7f01",
+   "expect": {
+    "pos": 10,
+    "value": "9223372036854775807"
+   },
+   "name": "value 9223372036854775807",
+   "pos": 1
+  },
+  {
+   "data": "ff8080808080808080800101",
+   "expect": {
+    "pos": 11,
+    "value": "9223372036854775808"
+   },
+   "name": "value 9223372036854775808",
+   "pos": 1
+  },
+  {
+   "data": "ffffffffffffffffffff0101",
+   "expect": {
+    "pos": 11,
+    "value": "18446744073709551615"
+   },
+   "name": "value 18446744073709551615",
+   "pos": 1
+  },
+  {
+   "data": "ff8080808080808080800201",
+   "expect": {
+    "pos": 11,
+    "value": "18446744073709551616"
+   },
+   "name": "value 18446744073709551616",
+   "pos": 1
+  },
+  {
+   "data": "ff8080808080808080804001",
+   "expect": {
+    "pos": 11,
+    "value": "590295810358705651712"
+   },
+   "name": "value 590295810358705651712",
+   "pos": 1
+  },
+  {
+   "data": "ffffffffffffffffffff7f01",
+   "expect": {
+    "pos": 11,
+    "value": "1180591620717411303423"
+   },
+   "name": "value 1180591620717411303423",
+   "pos": 1
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "empty",
+   "pos": 0
+  },
+  {
+   "data": "01",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "position past the end",
+   "pos": 1
+  },
+  {
+   "data": "01",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "position at the end",
+   "pos": 1
+  },
+  {
+   "data": "80808080808080808080",
+   "expect": {
+    "error": "bad varint"
+   },
+   "name": "ten bytes with continuation",
+   "pos": 0
+  },
+  {
+   "data": "808080808080808080",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "nine bytes with continuation",
+   "pos": 0
+  },
+  {
+   "data": "0242e4e42cb056eb40ceeb",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 0",
+   "pos": 10
+  },
+  {
+   "data": "6b7bff0aa3",
+   "expect": {
+    "pos": 1,
+    "value": "107"
+   },
+   "name": "fuzz 1",
+   "pos": 0
+  },
+  {
+   "data": "133ca9c23a",
+   "expect": {
+    "pos": 2,
+    "value": "60"
+   },
+   "name": "fuzz 2",
+   "pos": 1
+  },
+  {
+   "data": "1a9cb829ad95408fcc",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 3",
+   "pos": 9
+  },
+  {
+   "data": "8295af11",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 4",
+   "pos": 4
+  },
+  {
+   "data": "13a42a4b081915411e73805ae1",
+   "expect": {
+    "pos": 9,
+    "value": "30"
+   },
+   "name": "fuzz 5",
+   "pos": 8
+  },
+  {
+   "data": "68ca",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 6",
+   "pos": 2
+  },
+  {
+   "data": "7c6648e97d28735aa5a6f5e8e0",
+   "expect": {
+    "pos": 3,
+    "value": "72"
+   },
+   "name": "fuzz 7",
+   "pos": 2
+  },
+  {
+   "data": "d68e64",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 8",
+   "pos": 3
+  },
+  {
+   "data": "f6f8c8ebab90c6c3d5",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 9",
+   "pos": 1
+  },
+  {
+   "data": "6a27f9aae22d488ac185b6",
+   "expect": {
+    "pos": 6,
+    "value": "5858"
+   },
+   "name": "fuzz 10",
+   "pos": 4
+  },
+  {
+   "data": "5b364820",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 11",
+   "pos": 4
+  },
+  {
+   "data": "53acec7578",
+   "expect": {
+    "pos": 5,
+    "value": "120"
+   },
+   "name": "fuzz 12",
+   "pos": 4
+  },
+  {
+   "data": "6463e2e8750843907e738c6def",
+   "expect": {
+    "pos": 12,
+    "value": "109"
+   },
+   "name": "fuzz 13",
+   "pos": 11
+  },
+  {
+   "data": "33",
+   "expect": {
+    "pos": 1,
+    "value": "51"
+   },
+   "name": "fuzz 14",
+   "pos": 0
+  },
+  {
+   "data": "8531e3",
+   "expect": {
+    "pos": 2,
+    "value": "6277"
+   },
+   "name": "fuzz 15",
+   "pos": 0
+  },
+  {
+   "data": "90d9ee0c459c",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 16",
+   "pos": 5
+  },
+  {
+   "data": "76d168f3f9",
+   "expect": {
+    "pos": 1,
+    "value": "118"
+   },
+   "name": "fuzz 17",
+   "pos": 0
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 18",
+   "pos": 0
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 19",
+   "pos": 0
+  },
+  {
+   "data": "be7b",
+   "expect": {
+    "pos": 2,
+    "value": "123"
+   },
+   "name": "fuzz 20",
+   "pos": 1
+  },
+  {
+   "data": "2ee199999840f4",
+   "expect": {
+    "pos": 6,
+    "value": "8216"
+   },
+   "name": "fuzz 21",
+   "pos": 4
+  },
+  {
+   "data": "896acd",
+   "expect": {
+    "pos": 2,
+    "value": "106"
+   },
+   "name": "fuzz 22",
+   "pos": 1
+  },
+  {
+   "data": "7eb656ea384e2bf358",
+   "expect": {
+    "pos": 3,
+    "value": "86"
+   },
+   "name": "fuzz 23",
+   "pos": 2
+  },
+  {
+   "data": "1e1cff",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 24",
+   "pos": 3
+  },
+  {
+   "data": "93d0",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 25",
+   "pos": 0
+  },
+  {
+   "data": "44a88ccdf4fe1abbcabb5e",
+   "expect": {
+    "pos": 11,
+    "value": "198108475"
+   },
+   "name": "fuzz 26",
+   "pos": 7
+  },
+  {
+   "data": "7714d67ddcad170d112116",
+   "expect": {
+    "pos": 4,
+    "value": "125"
+   },
+   "name": "fuzz 27",
+   "pos": 3
+  },
+  {
+   "data": "c53857f158337b2cd7a16f85",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 28",
+   "pos": 12
+  },
+  {
+   "data": "3379e9",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 29",
+   "pos": 3
+  },
+  {
+   "data": "7616",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 30",
+   "pos": 2
+  },
+  {
+   "data": "f0c591f9",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 31",
+   "pos": 2
+  },
+  {
+   "data": "73a2032a",
+   "expect": {
+    "pos": 3,
+    "value": "3"
+   },
+   "name": "fuzz 32",
+   "pos": 2
+  },
+  {
+   "data": "bb2aa03c8602715f9c",
+   "expect": {
+    "pos": 6,
+    "value": "2"
+   },
+   "name": "fuzz 33",
+   "pos": 5
+  },
+  {
+   "data": "72440efc9633eb1168",
+   "expect": {
+    "pos": 8,
+    "value": "17"
+   },
+   "name": "fuzz 34",
+   "pos": 7
+  },
+  {
+   "data": "aa90293f1d02a46fa302",
+   "expect": {
+    "pos": 3,
+    "value": "5264"
+   },
+   "name": "fuzz 35",
+   "pos": 1
+  },
+  {
+   "data": "96d4593c6045ae52",
+   "expect": {
+    "pos": 5,
+    "value": "96"
+   },
+   "name": "fuzz 36",
+   "pos": 4
+  },
+  {
+   "data": "cb",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 37",
+   "pos": 1
+  },
+  {
+   "data": "5336",
+   "expect": {
+    "pos": 1,
+    "value": "83"
+   },
+   "name": "fuzz 38",
+   "pos": 0
+  },
+  {
+   "data": "f0698c38be24abaebeccac",
+   "expect": {
+    "pos": 4,
+    "value": "7180"
+   },
+   "name": "fuzz 39",
+   "pos": 2
+  },
+  {
+   "data": "534e",
+   "expect": {
+    "pos": 2,
+    "value": "78"
+   },
+   "name": "fuzz 40",
+   "pos": 1
+  },
+  {
+   "data": "12aa64a7",
+   "expect": {
+    "pos": 3,
+    "value": "100"
+   },
+   "name": "fuzz 41",
+   "pos": 2
+  },
+  {
+   "data": "f3fc129a27a397277b517ac1ef",
+   "expect": {
+    "pos": 5,
+    "value": "39"
+   },
+   "name": "fuzz 42",
+   "pos": 4
+  },
+  {
+   "data": "8a7b1a",
+   "expect": {
+    "pos": 2,
+    "value": "123"
+   },
+   "name": "fuzz 43",
+   "pos": 1
+  },
+  {
+   "data": "6b197912d74315c8bb7c906c",
+   "expect": {
+    "pos": 6,
+    "value": "67"
+   },
+   "name": "fuzz 44",
+   "pos": 5
+  },
+  {
+   "data": "dd9f1d41845d2bfeee37",
+   "expect": {
+    "pos": 3,
+    "value": "29"
+   },
+   "name": "fuzz 45",
+   "pos": 2
+  },
+  {
+   "data": "b6",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 46",
+   "pos": 0
+  },
+  {
+   "data": "e22a972c83fa3e4fd259c8",
+   "expect": {
+    "pos": 7,
+    "value": "8058"
+   },
+   "name": "fuzz 47",
+   "pos": 5
+  },
+  {
+   "data": "b0715f0fc8471cc1d2731c1211",
+   "expect": {
+    "pos": 2,
+    "value": "14512"
+   },
+   "name": "fuzz 48",
+   "pos": 0
+  },
+  {
+   "data": "89872cb0121aaa66ac471557",
+   "expect": {
+    "pos": 3,
+    "value": "721801"
+   },
+   "name": "fuzz 49",
+   "pos": 0
+  },
+  {
+   "data": "7619bf32",
+   "expect": {
+    "pos": 4,
+    "value": "50"
+   },
+   "name": "fuzz 50",
+   "pos": 3
+  },
+  {
+   "data": "af3655a9788f27ef40ccde",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 51",
+   "pos": 9
+  },
+  {
+   "data": "d246e2",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 52",
+   "pos": 3
+  },
+  {
+   "data": "0eddda8f6c90",
+   "expect": {
+    "pos": 1,
+    "value": "14"
+   },
+   "name": "fuzz 53",
+   "pos": 0
+  },
+  {
+   "data": "f994fb099d52d9bf7415",
+   "expect": {
+    "pos": 4,
+    "value": "1275"
+   },
+   "name": "fuzz 54",
+   "pos": 2
+  },
+  {
+   "data": "c9246729c79ac49425",
+   "expect": {
+    "pos": 3,
+    "value": "103"
+   },
+   "name": "fuzz 55",
+   "pos": 2
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 56",
+   "pos": 0
+  },
+  {
+   "data": "f8e6c970f05c5022ecdd",
+   "expect": {
+    "pos": 4,
+    "value": "112"
+   },
+   "name": "fuzz 57",
+   "pos": 3
+  },
+  {
+   "data": "2a69952e0a5747ad2e44",
+   "expect": {
+    "pos": 10,
+    "value": "68"
+   },
+   "name": "fuzz 58",
+   "pos": 9
+  },
+  {
+   "data": "9271cb9c1ad96b",
+   "expect": {
+    "pos": 5,
+    "value": "3356"
+   },
+   "name": "fuzz 59",
+   "pos": 3
+  },
+  {
+   "data": "6c25b3175e",
+   "expect": {
+    "pos": 4,
+    "value": "23"
+   },
+   "name": "fuzz 60",
+   "pos": 3
+  },
+  {
+   "data": "f8ea2d1b",
+   "expect": {
+    "pos": 3,
+    "value": "45"
+   },
+   "name": "fuzz 61",
+   "pos": 2
+  },
+  {
+   "data": "b53fe21a809c405b2068cd",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 62",
+   "pos": 10
+  },
+  {
+   "data": "660e894f",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 63",
+   "pos": 4
+  },
+  {
+   "data": "de9f5e1f8d51",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 64",
+   "pos": 6
+  },
+  {
+   "data": "d475f569c7d2e101fe",
+   "expect": {
+    "pos": 8,
+    "value": "225"
+   },
+   "name": "fuzz 65",
+   "pos": 6
+  },
+  {
+   "data": "2772",
+   "expect": {
+    "pos": 1,
+    "value": "39"
+   },
+   "name": "fuzz 66",
+   "pos": 0
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 67",
+   "pos": 0
+  },
+  {
+   "data": "91",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 68",
+   "pos": 0
+  },
+  {
+   "data": "6b3876dc975290",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 69",
+   "pos": 6
+  },
+  {
+   "data": "d1",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 70",
+   "pos": 0
+  },
+  {
+   "data": "504f14bf4f",
+   "expect": {
+    "pos": 3,
+    "value": "20"
+   },
+   "name": "fuzz 71",
+   "pos": 2
+  },
+  {
+   "data": "422df146561aba11313db7a2",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 72",
+   "pos": 11
+  },
+  {
+   "data": "2c2de30372be08bd77e5d3",
+   "expect": {
+    "pos": 9,
+    "value": "15293"
+   },
+   "name": "fuzz 73",
+   "pos": 7
+  },
+  {
+   "data": "4953ccc0899170520df1f1ad",
+   "expect": {
+    "pos": 7,
+    "value": "112"
+   },
+   "name": "fuzz 74",
+   "pos": 6
+  },
+  {
+   "data": "b5",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 75",
+   "pos": 1
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 76",
+   "pos": 0
+  },
+  {
+   "data": "6bf011190951",
+   "expect": {
+    "pos": 3,
+    "value": "17"
+   },
+   "name": "fuzz 77",
+   "pos": 2
+  },
+  {
+   "data": "06bc4041ed516312f3",
+   "expect": {
+    "pos": 1,
+    "value": "6"
+   },
+   "name": "fuzz 78",
+   "pos": 0
+  },
+  {
+   "data": "d4393461f8b27c5542",
+   "expect": {
+    "pos": 2,
+    "value": "7380"
+   },
+   "name": "fuzz 79",
+   "pos": 0
+  },
+  {
+   "data": "1bc268c66c5942d0fbbe5c9fed",
+   "expect": {
+    "pos": 5,
+    "value": "108"
+   },
+   "name": "fuzz 80",
+   "pos": 4
+  },
+  {
+   "data": "1a72f7",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 81",
+   "pos": 3
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 82",
+   "pos": 0
+  },
+  {
+   "data": "8b0fc6a96a8959e8af",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 83",
+   "pos": 9
+  },
+  {
+   "data": "796c4d696b0c",
+   "expect": {
+    "pos": 3,
+    "value": "77"
+   },
+   "name": "fuzz 84",
+   "pos": 2
+  },
+  {
+   "data": "a0626cb52786bb820d9bef",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 85",
+   "pos": 11
+  },
+  {
+   "data": "4402d4eb9b73ced67b9a",
+   "expect": {
+    "pos": 1,
+    "value": "68"
+   },
+   "name": "fuzz 86",
+   "pos": 0
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 87",
+   "pos": 0
+  },
+  {
+   "data": "31009e3c2651870cdb6b",
+   "expect": {
+    "pos": 8,
+    "value": "1543"
+   },
+   "name": "fuzz 88",
+   "pos": 6
+  },
+  {
+   "data": "9c1d730745",
+   "expect": {
+    "pos": 4,
+    "value": "7"
+   },
+   "name": "fuzz 89",
+   "pos": 3
+  },
+  {
+   "data": "7def491e7bbe1cb69586",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 90",
+   "pos": 7
+  },
+  {
+   "data": "f50ae504943d008e0a067d43",
+   "expect": {
+    "pos": 2,
+    "value": "10"
+   },
+   "name": "fuzz 91",
+   "pos": 1
+  },
+  {
+   "data": "62c7901af3e554",
+   "expect": {
+    "pos": 7,
+    "value": "1389299"
+   },
+   "name": "fuzz 92",
+   "pos": 4
+  },
+  {
+   "data": "1d442cb2",
+   "expect": {
+    "pos": 2,
+    "value": "68"
+   },
+   "name": "fuzz 93",
+   "pos": 1
+  },
+  {
+   "data": "5babee8173",
+   "expect": {
+    "pos": 5,
+    "value": "241202987"
+   },
+   "name": "fuzz 94",
+   "pos": 1
+  },
+  {
+   "data": "",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 95",
+   "pos": 0
+  },
+  {
+   "data": "e306",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 96",
+   "pos": 2
+  },
+  {
+   "data": "598fa0915a74",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 97",
+   "pos": 6
+  },
+  {
+   "data": "f4e31cc85a1d",
+   "expect": {
+    "pos": 5,
+    "value": "11592"
+   },
+   "name": "fuzz 98",
+   "pos": 3
+  },
+  {
+   "data": "2934eebf5c3b",
+   "expect": {
+    "pos": 5,
+    "value": "92"
+   },
+   "name": "fuzz 99",
+   "pos": 4
+  },
+  {
+   "data": "2f920c3fd9656a41f6",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 100",
+   "pos": 8
+  },
+  {
+   "data": "f9e180cb48e4",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 101",
+   "pos": 5
+  },
+  {
+   "data": "a503206a",
+   "expect": {
+    "pos": 2,
+    "value": "3"
+   },
+   "name": "fuzz 102",
+   "pos": 1
+  },
+  {
+   "data": "5fc05349",
+   "expect": {
+    "pos": 1,
+    "value": "95"
+   },
+   "name": "fuzz 103",
+   "pos": 0
+  },
+  {
+   "data": "a5bbcb4e83295e26e194c465cd",
+   "expect": {
+    "pos": 12,
+    "value": "101"
+   },
+   "name": "fuzz 104",
+   "pos": 11
+  },
+  {
+   "data": "8943e12a4a5a559d17",
+   "expect": {
+    "pos": 7,
+    "value": "85"
+   },
+   "name": "fuzz 105",
+   "pos": 6
+  },
+  {
+   "data": "c03ea7d5b54422e253b0551c75",
+   "expect": {
+    "pos": 2,
+    "value": "8000"
+   },
+   "name": "fuzz 106",
+   "pos": 0
+  },
+  {
+   "data": "2f",
+   "expect": {
+    "pos": 1,
+    "value": "47"
+   },
+   "name": "fuzz 107",
+   "pos": 0
+  },
+  {
+   "data": "7c8ece750ea6d15ad5",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 108",
+   "pos": 9
+  },
+  {
+   "data": "b8a8307b99e6413afa3032",
+   "expect": {
+    "pos": 3,
+    "value": "48"
+   },
+   "name": "fuzz 109",
+   "pos": 2
+  },
+  {
+   "data": "e6d3c42b459c6c5c",
+   "expect": {
+    "pos": 4,
+    "value": "91302374"
+   },
+   "name": "fuzz 110",
+   "pos": 0
+  },
+  {
+   "data": "fa",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 111",
+   "pos": 0
+  },
+  {
+   "data": "21284f",
+   "expect": {
+    "pos": 3,
+    "value": "79"
+   },
+   "name": "fuzz 112",
+   "pos": 2
+  },
+  {
+   "data": "e4b5",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 113",
+   "pos": 0
+  },
+  {
+   "data": "8ba84e",
+   "expect": {
+    "pos": 3,
+    "value": "10024"
+   },
+   "name": "fuzz 114",
+   "pos": 1
+  },
+  {
+   "data": "6a5cad",
+   "expect": {
+    "error": "short varint"
+   },
+   "name": "fuzz 115",
+   "pos": 2
+  },
+  {
+   "data": "722432600e27",
+   "expect": {
+    "pos": 3,
+    "value": "50"
+   },
+   "name": "fuzz 116",
+   "pos": 2
+  },
+  {
+   "data": "0d2efee878265cd3e7",
+   "expect": {
+    "pos": 1,
+    "value": "13"
+   },
+   "name": "fuzz 117",
+   "pos": 0
+  },
+  {
+   "data": "3986438273acc66890580e09ed",
+   "expect": {
+    "pos": 12,
+    "value": "9"
+   },
+   "name": "fuzz 118",
+   "pos": 11
+  },
+  {
+   "data": "f082c4403d2a26",
+   "expect": {
+    "pos": 4,
+    "value": "64"
+   },
+   "name": "fuzz 119",
+   "pos": 3
+  }
+ ]
+}
