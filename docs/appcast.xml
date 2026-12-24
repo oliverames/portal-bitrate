@@ -1,0 +1,22 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Portal Boost</title>
+        <sparkle:bundleIdentifier>com.oliverames.PortalBitrate</sparkle:bundleIdentifier>
+        <item>
+            <title>1.0</title>
+            <pubDate>Thu, 24 Dec 2026 11:43:08 -0500</pubDate>
+            <link>https://github.com/oliverames/portal-bitrate</link>
+            <sparkle:version>49</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text"><![CDATA[Portal Boost is now free and open source. The license key is gone, so the boost works as soon as you pick a bitrate. If the boost was off because of a license, choose a bitrate from the menu to turn it back on. Updates now come from github.com/oliverames/portal-bitrate.
+]]></description>
+            <enclosure url="https://github.com/oliverames/portal-bitrate/releases/download/v1.0-49/PortalBoost-1.0.dmg" length="3939547" type="application/octet-stream" sparkle:edSignature="HQep4/zWVeCc/4WE6OCCN2vnDWSDzPfIFPglBnLhkVqNY5zsGmNbKUSzsTo5JLqZcd90JAeMBnCzMEMNmzSiAA=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: E70z/lCsFuqVp7K9fqz1RLwIsrk4/iEVxWZg3NP11muLH+kUdaSaEITqWGRJh4zN5V0l6xKRr6/EJQYx3NW2Cw==
+length: 1563
+-->
