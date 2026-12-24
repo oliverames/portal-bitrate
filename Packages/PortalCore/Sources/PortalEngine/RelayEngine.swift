@@ -70,9 +70,13 @@ public final class RelayEngine: @unchecked Sendable {
         var editedAt: TimeInterval?
     }
 
+    // Stopping lasts until the last repair is out: the relay still forwards then, and nothing may exit or sleep.
+    private enum Phase { case idle, running, stopping, stopped }
+
     public let timing: Timing
     public private(set) var snapshot = Snapshot()
-    public private(set) var running = false
+    private var phase = Phase.idle
+    public var running: Bool { phase == .running }
 
     public private(set) var state: PeerState
     private let ownIP: IPv4Address?
@@ -88,7 +92,7 @@ public final class RelayEngine: @unchecked Sendable {
     private var tickScheduled = false
     private var failed = false
     private var publishedAt: TimeInterval = -.infinity
-    private var stopCompletion: (@Sendable () -> Void)?
+    private var stopCompletions: [@Sendable () -> Void] = []
     private var searchedAt: TimeInterval?
     private var streamPackets = 0
     private var editedSinceSearch = false
@@ -97,7 +101,6 @@ public final class RelayEngine: @unchecked Sendable {
     private var lastSession = RelayStatus.Session()
     private var ps5Repairs: [TimeInterval] = []
     private var lastRedirectAt: TimeInterval = -.infinity
-    private var draining = false
     private var drainEdits = false
     private var drainForwarded = 0
     private var loggedFieldSize = false
@@ -135,11 +138,10 @@ public final class RelayEngine: @unchecked Sendable {
     }
 
     public func start() {
-        guard !running, !failed else { return }
+        guard phase == .idle else { return }
         do {
             handle = try openMain()
-            running = true
-            draining = false
+            phase = .running
             for delay in timing.startupRepairDelays {
                 timeline.schedule(after: delay) { [weak self] in self?.repairBoth() }
             }
@@ -179,54 +181,68 @@ public final class RelayEngine: @unchecked Sendable {
     }
     private func toPS5(repair: Bool) -> [UInt8]? { portalKnown ? Arp.toPS5(state, repair: repair) : nil }
 
+    /// Runs `completion` once the last repair is out, whether this call, an earlier one or a failure began the ending.
     public func stop(completion: @escaping @Sendable () -> Void) {
-        guard running else {
+        switch phase {
+        case .idle, .stopped:
             completion()
-            return
+        case .stopping:
+            stopCompletions.append(completion)
+        case .running:
+            stopCompletions.append(completion)
+            leave(repairsToPS5: timing.stopRepairsToPS5, repairsToPortal: timing.stopRepairsToPortal)
         }
-        guard let handle else {
-            completion()
-            return
-        }
-        running = false
+    }
+
+    // Every ending goes through here, then through `finish`.
+    private func leave(repairsToPS5: [TimeInterval] = [], repairsToPortal: [TimeInterval] = []) {
+        phase = .stopping
         probe?.close()
         probe = nil
         let late = timeline.now() - lastRedirectAt < timing.lockWindow ? timing.lateRepairs : []
         if !late.isEmpty {
-            draining = true
-            drainEdits = step.armed
-            drainForwarded = 0
-            events.log("Stopping right after a redirect; repairing again at \(late.map { String(format: "%.1f", $0) }.joined(separator: " and ")) s and forwarding until then.")
+            events.log("Leaving right after a redirect; repairing again at \(late.map { String(format: "%.1f", $0) }.joined(separator: " and ")) s and forwarding until then.")
+        }
+        drainEdits = step.armed
+        if step.armed {
+            lastSession = sessionReport()
+            snapshot.lastRelease = Date()
         }
         step = StepOut(timing: timing.step)
         ps5Repairs = []
-        for delay in timing.stopRepairsToPS5 + late {
-            timeline.schedule(after: delay) { [weak self] in
-                guard let self else { return }
-                guard let frame = self.toPS5(repair: true) else { return }
-                do { try handle.send(frame) } catch { self.events.log("Could not repair the PS5's path: \(error)") }
-            }
+        session.editedAt = nil
+        scheduleRepairs(of: "PS5", toPS5(repair: true), after: repairsToPS5 + late)
+        scheduleRepairs(of: "Portal", toPortal(repair: true), after: repairsToPortal + late)
+        if snapshot.inPath { publish() }
+        guard let last = (repairsToPS5 + repairsToPortal + late).max() else {
+            finish()
+            return
         }
-        for delay in timing.stopRepairsToPortal + late {
-            timeline.schedule(after: delay) { [weak self] in
-                guard let self else { return }
-                guard let frame = self.toPortal(repair: true) else { return }
-                do { try handle.send(frame) } catch { self.events.log("Could not repair the Portal's path: \(error)") }
+        timeline.schedule(after: last + 0.05) { self.finish() }
+    }
+
+    // Holds the engine and the frame, so a repair goes out even if the owner lets go of the engine.
+    private func scheduleRepairs(of device: String, _ frame: [UInt8]?, after delays: [TimeInterval]) {
+        guard let frame, let handle else { return }
+        for delay in delays {
+            timeline.schedule(after: delay) {
+                do { try handle.send(frame) } catch { self.events.log("Could not repair the \(device)'s path: \(error)") }
             }
-        }
-        let last = max(timing.stopRepairsToPS5.max() ?? 0, timing.stopRepairsToPortal.max() ?? 0, late.max() ?? 0)
-        timeline.schedule(after: last + 0.05) { [weak self] in
-            if let self, self.draining {
-                self.draining = false
-                if self.drainForwarded > 0 { self.events.log("Forwarded \(self.drainForwarded) frames while repairing.") }
-            }
-            handle.close()
-            completion()
         }
     }
 
+    private func finish() {
+        phase = .stopped
+        if drainForwarded > 0 { events.log("Forwarded \(drainForwarded) frames while repairing.") }
+        handle?.close()
+        handle = nil
+        let completions = stopCompletions
+        stopCompletions = []
+        completions.forEach { $0() }
+    }
+
     public func handle(_ frame: [UInt8], capturedAt: TimeInterval?) {
-        if draining, !running {
+        if phase == .stopping {
             guard let result = PacketTransform.transform(frame: frame, state: state, active: drainEdits, edit: edit) else { return }
             try? handle?.send(result.outbound)
             drainForwarded += 1
@@ -238,6 +254,7 @@ public final class RelayEngine: @unchecked Sendable {
         if frame.count >= 12, frame[6..<12].elementsEqual(state.ps5MAC.bytes) {
             guard let result = PacketTransform.transform(frame: frame, state: state, active: false, edit: edit) else { return }
             forward(result.outbound)
+            guard running else { return }
             snapshot.counts.forwardedFromPS5 += 1
             if step.armed {
                 session.videoDelays.append(timeline.now() - (capturedAt ?? received))
@@ -263,6 +280,7 @@ public final class RelayEngine: @unchecked Sendable {
 
         guard let result = PacketTransform.outbound(frame: frame, state: state, active: step.armed, edit: edit) else { return }
         forward(result.outbound)
+        guard running else { return }
         snapshot.counts.forwarded += 1
         if step.armed {
             session.inputDelays.append(timeline.now() - (capturedAt ?? received))
@@ -318,6 +336,7 @@ public final class RelayEngine: @unchecked Sendable {
         if step.armed {
             guard !editedSinceSearch else { return }
             stepOutForNewPortalAddress()
+            guard running else { return }
         }
         let previous = state.portalIP
         state.portalIP = ip
@@ -331,6 +350,7 @@ public final class RelayEngine: @unchecked Sendable {
             if let frame = toPortal(repair: true) { send(frame) }
             if step.twoWay, let frame = toPS5(repair: true) { send(frame) }
         }
+        guard running else { return }
         step = StepOut(timing: timing.step)
         ps5Repairs = []
         session.editedAt = nil
@@ -390,6 +410,7 @@ public final class RelayEngine: @unchecked Sendable {
             ps5Repairs.removeFirst()
             if let frame = toPS5(repair: true) { send(frame) }
         }
+        guard running else { return }
         if wasArmed && !step.armed {
             lastSession = sessionReport()
             snapshot.lastRelease = Date()
@@ -445,6 +466,7 @@ public final class RelayEngine: @unchecked Sendable {
     }
 
     private func forward(_ frame: [UInt8]) {
+        guard running else { return }
         do {
             try handle?.send(frame)
         } catch {
@@ -453,6 +475,7 @@ public final class RelayEngine: @unchecked Sendable {
     }
 
     private func send(_ frame: [UInt8]) {
+        guard running else { return }
         do {
             try handle?.send(frame)
         } catch {
@@ -526,31 +549,15 @@ public final class RelayEngine: @unchecked Sendable {
     }
 
     private func fail(_ reason: String) {
-        guard !failed else { return }
+        guard !failed, phase != .stopped else { return }
         failed = true
-        running = false
         events.log("ERROR: \(reason)")
-        step = StepOut(timing: timing.step)
-        ps5Repairs = []
+        guard phase != .stopping else { return }
         for _ in 0..<3 {
             if let frame = toPortal(repair: true) { try? handle?.send(frame) }
             if let frame = toPS5(repair: true) { try? handle?.send(frame) }
         }
-        if let handle, timeline.now() - lastRedirectAt < timing.lockWindow {
-            let repairs = [toPortal(repair: true), toPS5(repair: true)].compactMap { $0 }
-            for delay in timing.lateRepairs {
-                timeline.schedule(after: delay) {
-                    for frame in repairs { try? handle.send(frame) }
-                }
-            }
-            timeline.schedule(after: (timing.lateRepairs.max() ?? 0) + 0.05) { handle.close() }
-        } else {
-            handle?.close()
-        }
-        handle = nil
-        probe?.close()
-        probe = nil
-        snapshot.inPath = false
+        leave()
         events.failed(reason)
     }
 

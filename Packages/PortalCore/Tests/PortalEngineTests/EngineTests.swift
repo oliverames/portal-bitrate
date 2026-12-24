@@ -425,6 +425,7 @@ func tenthsofaSecond(_ times: [TimeInterval], from start: TimeInterval = 0) -> [
         h.timeline.at(0.6) { h.transport.capture(Frames.search) }
         h.timeline.run(until: 1.0)
         #expect(h.failures == ["Could not send: Device not configured"])
+        #expect(!h.logs.contains { $0.contains("Stepped out") })
         #expect(!h.engine.running)
         h.timeline.run(until: 2.5)
         #expect(h.allClosed)
@@ -499,6 +500,51 @@ func startup(fieldSize: Int) -> [UInt8] {
         #expect(h.kind.toPS5.count == toPS5Before + 1)
     }
 
+    @Test func aSecondStopWaitsForTheRepairsOfTheFirst() {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        let second = Box(false)
+        h.engine.stop { h.stopped = true }
+        h.timeline.run(until: 1.1)
+        h.engine.stop { second.value = true }
+        h.engine = nil
+        h.timeline.run(until: 2.45)
+        #expect(!h.stopped && !second.value)
+        h.timeline.run(until: 3.0)
+        #expect(h.stopped && second.value)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1.0) == [10, 11, 12, 13, 14, 22, 25])
+        #expect(h.allClosed)
+    }
+
+    @Test func aCaptureErrorDuringAStopIsNotANewFailure() {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        h.engine.stop { h.stopped = true }
+        h.timeline.run(until: 1.1)
+        h.transport.breakCapture()
+        h.transport.breakCapture()
+        #expect(h.failures.isEmpty)
+        #expect(h.logs.filter { $0.contains("stopped: device not configured") }.count == 1)
+        #expect(!h.stopped)
+        h.timeline.run(until: 3.0)
+        #expect(h.stopped)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1.0) == [10, 11, 12, 13, 14, 22, 25])
+    }
+
+    @Test(arguments: [true, false])
+    func leavingThePathIsPublished(byFailing: Bool) {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        #expect(h.snapshots.last?.inPath == true)
+        if byFailing { h.transport.breakCapture() } else { h.engine.stop {} }
+        #expect(h.snapshots.last?.inPath == false)
+        #expect(h.snapshots.last?.counts.searches == 1)
+        #expect(h.snapshots.last?.lastRelease != nil)
+    }
+
     @Test func failingRightAfterARedirectRepairsAgain() {
         let h = Harness()
         let stranger = MACAddress("02:00:00:00:00:77")!
@@ -507,6 +553,8 @@ func startup(fieldSize: Int) -> [UInt8] {
         h.timeline.run(until: 1.0)
         #expect(h.failures.count == 1)
         #expect(!h.mainHandle.closed)
+        h.transport.capture(Frames.button)
+        #expect(h.kind.toPS5.count == 1)
         h.timeline.run(until: 3.0)
         #expect(tenthsofaSecond(h.kind.portalRepairs, from: 0.7) == [7, 7, 7, 19, 22])
         #expect(tenthsofaSecond(h.kind.ps5Repairs, from: 0.7) == [7, 7, 7, 19, 22])
