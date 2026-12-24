@@ -1,28 +1,21 @@
 ---
 name: verify
-description: Run targeted local verification for portal-bitrate changes. Use before committing, when asked to verify or check a change, or before handoff in portal-bitrate (Portal Boost menu bar app, privileged relay, PortalCore package).
+description: Verify portal-bitrate changes with the tests on GitHub's macOS runners. Use before committing, when asked to verify or check a change, or before handoff in portal-bitrate (Portal Boost menu bar app, privileged relay, PortalCore package).
 ---
 
 # Verify portal-bitrate
 
-Run only the checks that cover what changed, then report them. Wrap heavy commands in `apple-development:apple-dev`'s `build-slots/scripts/slot-run.sh`:
-
-```bash
-SLOT=~/Developer/Projects/personal-plugins/plugins/apple-development/skills/apple-dev/build-slots/scripts/slot-run.sh
-```
-
-`Scripts/check.sh` is the pre-PR gate: run it before opening a PR (cloud sessions run it from the Stop hook).
+Tests and builds run on GitHub's macOS runners, not on Oliver's Macs. Don't run `swift test`, `xcodebuild test` or `Scripts/check.sh` on a local Mac.
 
 ## Steps
 
-1. When `Packages/PortalCore` changes (engine, transports), run its tests, which include the golden tests against the Python implementation:
+1. When `project.yml` changes, run `xcodegen generate` and commit the regenerated `PortalBitrate.xcodeproj` with it.
+2. Commit on a branch, push it and open a pull request. `ci.yml` runs `Scripts/check.sh` (the PortalCore and PortalEngine tests, including the golden tests against the Python implementation) and builds the app and relay unsigned, on macOS 27 with the newest Xcode GitHub offers:
    ```bash
-   "$SLOT" portal-bitrate swift test --package-path Packages/PortalCore
+   gh pr create --repo oliverames/portal-bitrate --fill
+   gh pr checks --repo oliverames/portal-bitrate --watch
    ```
-2. When the app, the relay, or `project.yml` changes, regenerate the ignored Xcode project and build an ad hoc copy:
-   ```bash
-   xcodegen generate
-   "$SLOT" portal-bitrate ./Scripts/build.sh --adhoc
-   ```
-   The full `./Scripts/build.sh` signs with Developer ID, notarizes, and staples, so run it only for a release. The relay refuses an ad hoc app, so an ad hoc build checks compilation and packaging, not the relay handshake.
-3. Report the exact commands, exit codes, and observed output.
+   For a branch without a pull request, use `gh workflow run ci.yml --repo oliverames/portal-bitrate --ref <branch>`.
+3. When a check fails, read it with `gh run view <run-id> --repo oliverames/portal-bitrate --log-failed`, fix it and push again.
+4. `Scripts/build.sh` signs with Developer ID, notarizes and staples, so run it only for a release. The unsigned build doesn't check the relay handshake.
+5. Report the run link, its result and the test counts.
