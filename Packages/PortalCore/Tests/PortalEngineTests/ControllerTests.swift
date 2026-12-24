@@ -493,6 +493,68 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(h.controller.status(buildVersion: "41").setupProgress == "Found 2 PS5 consoles. Choose yours with Detect in Settings.")
     }
 
+    @Test func setupForgetsAConsoleThatNoLongerAnswers() throws {
+        let h = try ControllerHarness(settings: nil)
+        var seen = Detection()
+        seen.consoles = [Self.console("78:c8:81:00:00:02", "192.0.2.10"), Self.console("78:c8:81:00:00:09", "192.0.2.11")]
+        h.locator.detection = seen
+        h.startAndSettle()
+        h.timeline.run(until: 3)
+        seen.consoles.removeLast()
+        seen.searchers = [.init(mac: MACAddress("c0:15:1b:00:00:03")!, ip: IPv4Address("192.0.2.20")!, interface: "en5")]
+        h.locator.detection = seen
+        h.timeline.run(until: 60)
+        #expect(h.controller.needsSetup)
+        #expect(h.controller.status(buildVersion: "41").setupProgress == "Found 2 PS5 consoles. Choose yours with Detect in Settings.")
+        h.timeline.run(until: 130)
+        #expect(!h.controller.needsSetup)
+        #expect(h.saved?.ps5MAC == "78:c8:81:00:00:02")
+    }
+
+    @Test func setupKeepsABoundedNumberOfDevicesAcrossRounds() throws {
+        let h = try ControllerHarness(settings: nil)
+        h.startAndSettle()
+        for round in 0..<5 {
+            var seen = Detection()
+            seen.consoles = (0..<30).map { Self.console(String(format: "78:c8:81:00:%02x:%02x", round, $0), "192.0.2.\($0 + 1)") }
+            h.locator.detection = seen
+            h.timeline.run(until: 2 + Double(round))
+        }
+        #expect(h.controller.status(buildVersion: "41").setupProgress == "Found \(Detection.limit) PS5 consoles. Choose yours with Detect in Settings.")
+    }
+
+    static func answer(from mac: MACAddress) -> [UInt8] {
+        Frames.udp(source: mac, destination: Frames.ownMAC, from: IPv4Address("192.0.2.10")!, to: IPv4Address("192.0.2.200")!,
+                   sourcePort: 9302, destinationPort: 9303, payload: Array("HTTP/1.1 200 Ok\nhost-type:PS5\nhost-name:PS5-123\n".utf8))
+    }
+
+    @Test func detectionLeavesOutThisMacAndStopsAtItsLimit() {
+        let timeline = VirtualTimeline()
+        let transport = FakeTransport(timeline: timeline)
+        let found = Box<Detection?>(nil)
+        NetworkLocator(transport: transport, timeline: timeline).detect(on: [ControllerHarness.adapter], seconds: 5) { found.value = $0 }
+        transport.capture(Self.answer(from: Frames.ownMAC))
+        for index in 0..<100 { transport.capture(Self.answer(from: MACAddress(bytes: [0x78, 0xc8, 0x81, 0, 0, UInt8(index)])!)) }
+        timeline.run(until: 6)
+        #expect(found.value?.consoles.count == Detection.limit)
+        #expect(found.value?.consoles.contains { $0.mac == Frames.ownMAC } == false)
+        #expect(found.value?.consoles.first?.name == "PS5-123")
+    }
+
+    @Test func detectionSchedulesItsEarlyFinishOnce() {
+        let timeline = VirtualTimeline()
+        let transport = FakeTransport(timeline: timeline)
+        let found = Box<Detection?>(nil)
+        NetworkLocator(transport: transport, timeline: timeline).detect(on: [ControllerHarness.adapter], seconds: 60) { found.value = $0 }
+        transport.capture(Self.answer(from: Frames.ps5MAC))
+        transport.capture(Frames.search)
+        let pending = timeline.pending
+        for _ in 0..<50 { transport.capture(Frames.search) }
+        #expect(timeline.pending == pending)
+        timeline.run(until: 1)
+        #expect(found.value?.consoles.count == 1 && found.value?.searchers.count == 1)
+    }
+
     @Test func twoMakerAddressedSearchersWaitForDetect() throws {
         let h = try ControllerHarness(settings: nil)
         var seen = Detection()

@@ -92,6 +92,7 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
     public func detect(on adapters: [WiredAdapter], seconds: TimeInterval, completion: @escaping @Sendable (Detection) -> Void) {
         let result = Box(Detection())
         let finished = Box(false)
+        let finishing = Box(false)
         let handles = Box([any CaptureHandle]())
         let own = Set(adapters.map(\.mac))
         let finish: @Sendable () -> Void = {
@@ -104,12 +105,12 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
             guard let handle = try? transport.open(interface: adapter.name, filter: CaptureFilter.detection) else { continue }
             handle.onPacket = { [timeline] frame, _ in
                 if let console = Discovery.console(in: frame) {
-                    if !result.value.consoles.contains(where: { $0.mac == console.mac }) { result.value.consoles.append(console) }
-                } else if let searcher = Discovery.searcher(in: frame), !own.contains(searcher.mac),
-                          !result.value.searchers.contains(where: { $0.mac == searcher.mac }) {
-                    result.value.searchers.append(.init(mac: searcher.mac, ip: searcher.ip, interface: adapter.name))
+                    if !own.contains(console.mac) { result.value.add(console) }
+                } else if let searcher = Discovery.searcher(in: frame), !own.contains(searcher.mac) {
+                    result.value.add(.init(mac: searcher.mac, ip: searcher.ip, interface: adapter.name))
                 }
-                if !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
+                if !finishing.value, !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
+                    finishing.value = true
                     timeline.schedule(after: 0.5, finish)
                 }
             }

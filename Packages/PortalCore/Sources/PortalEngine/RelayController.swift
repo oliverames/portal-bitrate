@@ -42,7 +42,13 @@ public final class RelayController: @unchecked Sendable {
     private var unreachable: [String: TimeInterval] = [:]
     private var lookingLogged = false
     private var probingBetter = false
-    private var discovered = Detection()
+    private struct Sighting<Device> {
+        var device: Device
+        var at: TimeInterval
+    }
+    private var seenConsoles: [Sighting<Discovery.Console>] = []
+    private var seenSearchers: [Sighting<Detection.Searcher>] = []
+    public var forgetDevicesAfter: TimeInterval = 120
     private var setupProgress: String?
     public var setupListen: TimeInterval = 10
     public private(set) var legacyLoaded = false
@@ -91,6 +97,7 @@ public final class RelayController: @unchecked Sendable {
         hadSavedSettings = true
         needsSetup = false
         setupProgress = nil
+        forgetSightings()
         error = nil
         failures = 0
         let networkChanged = previous.ps5MAC != next.ps5MAC || previous.portalMAC != next.portalMAC || previous.adapterMAC != next.adapterMAC
@@ -337,16 +344,13 @@ public final class RelayController: @unchecked Sendable {
         }
         deps.locator.detect(on: adapters, seconds: setupListen) { [weak self] found in
             guard let self, self.needsSetup, self.generation == mine, !self.shuttingDown else { return }
-            for console in found.consoles where !self.discovered.consoles.contains(where: { $0.mac == console.mac }) {
-                self.discovered.consoles.append(console)
-            }
-            for searcher in found.searchers where !self.discovered.searchers.contains(where: { $0.mac == searcher.mac }) {
-                self.discovered.searchers.append(searcher)
-            }
-            let ps5s = self.discovered.consoles.filter { $0.type?.uppercased() == "PS5" }
-            let portals = self.discovered.searchers.filter { searcher in
+            self.seenConsoles = self.combined(found.consoles, with: self.seenConsoles, by: \.mac)
+            self.seenSearchers = self.combined(found.searchers, with: self.seenSearchers, by: \.mac)
+            let consoles = self.seenConsoles.map(\.device)
+            let ps5s = consoles.filter { $0.type?.uppercased() == "PS5" }
+            let portals = self.seenSearchers.map(\.device).filter { searcher in
                 searcher.mac.isSonyInteractive && !searcher.mac.isLocallyAdministered
-                    && !self.discovered.consoles.contains { $0.mac == searcher.mac }
+                    && !consoles.contains { $0.mac == searcher.mac }
             }
             let portal = portals.count == 1 ? portals.first : nil
             if ps5s.count == 1, let ps5 = ps5s.first, let portal {
@@ -361,7 +365,7 @@ public final class RelayController: @unchecked Sendable {
                 self.setupProgress = nil
                 guard let problem = self.apply(adopted) else { return }
                 self.deps.log("The devices found could not be saved: \(problem)")
-                self.discovered = Detection()
+                self.forgetSightings()
                 self.deps.timeline.schedule(after: self.lookAgainAfter) { [weak self] in self?.setUpAutomatically(mine) }
                 return
             }
@@ -379,6 +383,19 @@ public final class RelayController: @unchecked Sendable {
             }
             self.setUpAutomatically(mine)
         }
+    }
+
+    // The latest round comes first, so at the limit the devices heard least recently are the ones dropped.
+    private func combined<Device>(_ found: [Device], with seen: [Sighting<Device>], by mac: (Device) -> MACAddress) -> [Sighting<Device>] {
+        let now = deps.timeline.now()
+        let again = Set(found.map(mac))
+        let earlier = seen.filter { !again.contains(mac($0.device)) && now - $0.at < forgetDevicesAfter }
+        return Array((found.map { Sighting(device: $0, at: now) } + earlier).prefix(Detection.limit))
+    }
+
+    private func forgetSightings() {
+        seenConsoles = []
+        seenSearchers = []
     }
 
     public func detect(seconds: TimeInterval, completion: @escaping @Sendable (Detection) -> Void) {

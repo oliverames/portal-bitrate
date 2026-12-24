@@ -167,6 +167,11 @@ struct SettingsView: View {
             case (nil, nil):
                 detectText = "Nothing answered. Turn on the PS5, click Detect, then start a connection on the Portal."
             }
+            let others = found.consoles.filter { $0.type == "PS5" && $0.mac != console?.mac }
+            if let console, let other = others.first {
+                detectText += " This is the PS5 at \(console.mac). \(others.count == 1 ? "Another PS5" : "\(others.count) more PS5 consoles") answered: "
+                    + "\(other.name ?? "PS5") (\(other.mac))\(others.count == 1 ? "" : " and others"). Enter its hardware address instead if that one is yours."
+            }
         }
     }
 

@@ -174,4 +174,17 @@ import Testing
         #expect(console == Discovery.Console(mac: ps5, ip: IPv4Address("192.0.2.10")!, name: "PS5-123", type: "PS5"))
         #expect(Discovery.searcher(in: frame) == nil)
     }
+
+    @Test func aConsolesNameIsPrintableAndOfBoundedLength() {
+        func console(named name: String) -> Discovery.Console? {
+            let text = "HTTP/1.1 200 Ok\nhost-type:PS5\u{200f}\nhost-name:\(name)\n"
+            return Discovery.console(in: Discovery.udpFrame(
+                sourceMAC: MACAddress("78:c8:81:00:00:02")!, destinationMAC: mac.bytes, from: IPv4Address("192.0.2.10")!, to: ip,
+                sourcePort: 9302, destinationPort: Discovery.replyPort, payload: Array(text.utf8)))
+        }
+        #expect(console(named: "\u{1b}Den\u{7}\u{202e} é 居間 \u{9b}")?.name == "Den é 居間")
+        #expect(console(named: String(repeating: "a", count: 1000))?.name == String(repeating: "a", count: Discovery.longestText))
+        #expect(console(named: "\u{1b}\u{202e}")?.name == nil)
+        #expect(console(named: "Den")?.type == "PS5")
+    }
 }
