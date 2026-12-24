@@ -8,8 +8,16 @@ APP_ID="com.oliverames.PortalBitrate"
 RELAY_ID="com.oliverames.PortalBitrate.relay"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' PortalBitrateRelay/Info.plist)"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' PortalBitrateRelay/Info.plist)"
+[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' PortalBitrate/Info.plist)" = "$BUILD" ] ||
+    { echo "The app and relay need the same CFBundleVersion" >&2; exit 1; }
 adhoc=false
 [ "${1:-}" = --adhoc ] && adhoc=true
+# release.sh publishes only an app built from the commit it tags.
+committed() { [ -z "$(git status --porcelain)" ] || { echo "Commit or remove local changes first" >&2; exit 1; }; }
+if ! $adhoc; then
+    committed
+    commit="$(git rev-parse HEAD)"
+fi
 
 xcodebuild -project PortalBitrate.xcodeproj -scheme PortalBitrate -configuration Release \
     -destination 'platform=macOS' -derivedDataPath build/DerivedData archive \
@@ -34,6 +42,10 @@ if $adhoc; then
     echo "Built $app (ad hoc; the relay will not accept it)"
     exit 0
 fi
+
+committed
+[ "$(git rev-parse HEAD)" = "$commit" ] || { echo "HEAD moved during the build" >&2; exit 1; }
+/usr/libexec/PlistBuddy -c "Add :PortalBoostCommit string $commit" "$app/Contents/Info.plist"
 
 codesign --force --options runtime --timestamp --sign "$IDENTITY" --identifier "$RELAY_ID" \
     "$app/Contents/MacOS/PortalBitrateRelay"

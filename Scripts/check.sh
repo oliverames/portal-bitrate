@@ -16,6 +16,7 @@ slot() { if [ -x "$SLOT" ]; then "$SLOT" portal-check "$@"; else "$@"; fi; }
 run "shell syntax" bash -c 'git ls-files -z "*.sh" | xargs -0 -n1 bash -n'
 run "python syntax" bash -c 'git ls-files -z "*.py" | xargs -0 python3 -c "import ast,sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]"'
 run "plists parse" bash -c 'git ls-files -z "*.plist" | xargs -0 python3 -c "import plistlib,sys; [plistlib.load(open(f,\"rb\")) for f in sys.argv[1:]]"'
+run "app and relay builds match" python3 -c 'import plistlib,sys; sys.exit(len({plistlib.load(open(d + "/Info.plist", "rb"))["CFBundleVersion"] for d in ("PortalBitrate", "PortalBitrateRelay")}) != 1)'
 run "json parses" bash -c 'git ls-files -z "*.json" | xargs -0 python3 -c "import json,sys; [json.load(open(f)) for f in sys.argv[1:]]"'
 
 # PortalCore uses Darwin, CryptoKit and SystemConfiguration, so its tests only build on macOS.
