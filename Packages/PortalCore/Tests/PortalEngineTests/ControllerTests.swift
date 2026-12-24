@@ -763,11 +763,13 @@ final class ControllerHarness: @unchecked Sendable {
     }
 
     @Test func theMacReportsItsWiredAdaptersWithoutWiFi() {
-        let adapters = SystemConfigurationEnvironment().wiredAdapters()
+        let environment = SystemConfigurationEnvironment()
+        let adapters = environment.wiredAdapters()
         #expect(!adapters.isEmpty)
         #expect(adapters.allSatisfy { $0.mac != MACAddress("02:00:00:00:00:00")! })
         #expect(!adapters.contains { $0.displayName == "Wi-Fi" })
-        #expect(adapters.contains { $0.name == "en0" } == false)
+        // Wi-Fi is en0 only on Macs without built-in Ethernet.
+        if let wifi = environment.wifiAdapter() { #expect(!adapters.contains { $0.name == wifi.name }) }
     }
 
     @Test func wiFiReportsTheAddressItIsUsingNow() throws {
