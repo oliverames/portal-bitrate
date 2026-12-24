@@ -1,0 +1,540 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00FFA3FA4C769BBF0BF550FA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A492E62AEB33D397C6F7FD12 /* AppIcon.icon */; };
+		16DB5EE44D5F6BE7F6186060 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAC47F0E230297463AFE123 /* SettingsView.swift */; };
+		1D8F4FF550AF126F227A6361 /* PortalCore in Frameworks */ = {isa = PBXBuildFile; productRef = 67520C9ECF68D5EE8EB40B62 /* PortalCore */; };
+		227451E92352D722E22919CA /* PortalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = FBE1FEC8559D19084F7AE764 /* PortalEngine */; };
+		336C49618255946D7DC10E46 /* com.oliverames.PortalBitrate.relay.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5223E32190951689A0B02322 /* com.oliverames.PortalBitrate.relay.plist */; };
+		454755FEC371CC1287D3009F /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43673F5A6CAE507881D55C1 /* main.swift */; };
+		5E243A81AF53079676205648 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E93BC1D1AA20C01BDBBC5DD /* App.swift */; };
+		6D8DB76E664362470332EB05 /* PortalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 25952C677848F62435DBA1D6 /* PortalEngine */; };
+		C9446EE3258F7099F76B5F18 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = D6F546BE5586CFF164F9C596 /* Sparkle */; };
+		D3EA54A40AEEAB56EE79B9E8 /* RelayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1634A5F8191BA9E4A14BF8 /* RelayClient.swift */; };
+		E76890AE09141CDB16966963 /* PortalCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7415FEB7165BFA4FD3DC1FCF /* PortalCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C7703107128D478FEAD9684D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 770121D16CF469AF80A0FADF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3BB69FDBA12C419D7E044D0D;
+			remoteInfo = PortalBitrateRelay;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2E93BC1D1AA20C01BDBBC5DD /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		3FE98E4DE6EF7DB6AE954638 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5223E32190951689A0B02322 /* com.oliverames.PortalBitrate.relay.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = com.oliverames.PortalBitrate.relay.plist; sourceTree = "<group>"; };
+		5FAC47F0E230297463AFE123 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		6F66D52C0A0F43D4AFE209DE /* PortalBitrate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PortalBitrate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		842EE2E773D1208B40C42E30 /* PortalCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PortalCore; path = Packages/PortalCore; sourceTree = SOURCE_ROOT; };
+		A492E62AEB33D397C6F7FD12 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		AD1634A5F8191BA9E4A14BF8 /* RelayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayClient.swift; sourceTree = "<group>"; };
+		B810475986AD833248948F25 /* PortalBitrateRelay */ = {isa = PBXFileReference; includeInIndex = 0; path = PortalBitrateRelay; sourceTree = BUILT_PRODUCTS_DIR; };
+		C43673F5A6CAE507881D55C1 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		DE6A229AA4BD51CC2E5547C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		21F8A15F21E37D91BBD9C328 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E76890AE09141CDB16966963 /* PortalCore in Frameworks */,
+				6D8DB76E664362470332EB05 /* PortalEngine in Frameworks */,
+				C9446EE3258F7099F76B5F18 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE5E4316834216D443D64432 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D8F4FF550AF126F227A6361 /* PortalCore in Frameworks */,
+				227451E92352D722E22919CA /* PortalEngine in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		335958BA09E351D297A02609 /* PortalBitrateRelay */ = {
+			isa = PBXGroup;
+			children = (
+				5223E32190951689A0B02322 /* com.oliverames.PortalBitrate.relay.plist */,
+				DE6A229AA4BD51CC2E5547C2 /* Info.plist */,
+				C43673F5A6CAE507881D55C1 /* main.swift */,
+			);
+			path = PortalBitrateRelay;
+			sourceTree = "<group>";
+		};
+		382122E331AA41B06C323147 = {
+			isa = PBXGroup;
+			children = (
+				8316B861E179009A69D3FF28 /* Packages */,
+				BDE60A1FAA474C33D941B870 /* PortalBitrate */,
+				335958BA09E351D297A02609 /* PortalBitrateRelay */,
+				929EDDDA780F08B9EF19D9F6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8316B861E179009A69D3FF28 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				842EE2E773D1208B40C42E30 /* PortalCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		929EDDDA780F08B9EF19D9F6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6F66D52C0A0F43D4AFE209DE /* PortalBitrate.app */,
+				B810475986AD833248948F25 /* PortalBitrateRelay */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BDE60A1FAA474C33D941B870 /* PortalBitrate */ = {
+			isa = PBXGroup;
+			children = (
+				2E93BC1D1AA20C01BDBBC5DD /* App.swift */,
+				A492E62AEB33D397C6F7FD12 /* AppIcon.icon */,
+				3FE98E4DE6EF7DB6AE954638 /* Info.plist */,
+				AD1634A5F8191BA9E4A14BF8 /* RelayClient.swift */,
+				5FAC47F0E230297463AFE123 /* SettingsView.swift */,
+			);
+			path = PortalBitrate;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3BB69FDBA12C419D7E044D0D /* PortalBitrateRelay */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 51F3A470830E3E6D60E2EDC6 /* Build configuration list for PBXNativeTarget "PortalBitrateRelay" */;
+			buildPhases = (
+				1E786740F538F764ED6FBC29 /* Sources */,
+				EBD72D5CFA8E54EDF34D4169 /* Resources */,
+				BE5E4316834216D443D64432 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PortalBitrateRelay;
+			packageProductDependencies = (
+				67520C9ECF68D5EE8EB40B62 /* PortalCore */,
+				FBE1FEC8559D19084F7AE764 /* PortalEngine */,
+			);
+			productName = PortalBitrateRelay;
+			productReference = B810475986AD833248948F25 /* PortalBitrateRelay */;
+			productType = "com.apple.product-type.tool";
+		};
+		DD62DF98052947B8F254A93D /* PortalBitrate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5DED4363092C2EB2AA3BEB00 /* Build configuration list for PBXNativeTarget "PortalBitrate" */;
+			buildPhases = (
+				832E77A90F08BF0A9C8B191D /* Sources */,
+				A93B9BBCB37EC6994AB9E00B /* Resources */,
+				21F8A15F21E37D91BBD9C328 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C2A2F20CED9894278B510C1C /* PBXTargetDependency */,
+			);
+			name = PortalBitrate;
+			packageProductDependencies = (
+				7415FEB7165BFA4FD3DC1FCF /* PortalCore */,
+				25952C677848F62435DBA1D6 /* PortalEngine */,
+				D6F546BE5586CFF164F9C596 /* Sparkle */,
+			);
+			productName = PortalBitrate;
+			productReference = 6F66D52C0A0F43D4AFE209DE /* PortalBitrate.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		770121D16CF469AF80A0FADF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					3BB69FDBA12C419D7E044D0D = {
+						DevelopmentTeam = 84M4ZF255G;
+						ProvisioningStyle = Manual;
+					};
+					DD62DF98052947B8F254A93D = {
+						DevelopmentTeam = 84M4ZF255G;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = FFF7C09B854DF1589390BCBA /* Build configuration list for PBXProject "PortalBitrate" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 382122E331AA41B06C323147;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A523CBCAAFD5E765127036E9 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				1A3102FBE18E38D5085C7BD1 /* XCLocalSwiftPackageReference "Packages/PortalCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 929EDDDA780F08B9EF19D9F6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DD62DF98052947B8F254A93D /* PortalBitrate */,
+				3BB69FDBA12C419D7E044D0D /* PortalBitrateRelay */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A93B9BBCB37EC6994AB9E00B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00FFA3FA4C769BBF0BF550FA /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBD72D5CFA8E54EDF34D4169 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				336C49618255946D7DC10E46 /* com.oliverames.PortalBitrate.relay.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E786740F538F764ED6FBC29 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				454755FEC371CC1287D3009F /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		832E77A90F08BF0A9C8B191D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E243A81AF53079676205648 /* App.swift in Sources */,
+				D3EA54A40AEEAB56EE79B9E8 /* RelayClient.swift in Sources */,
+				16DB5EE44D5F6BE7F6186060 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C2A2F20CED9894278B510C1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3BB69FDBA12C419D7E044D0D /* PortalBitrateRelay */;
+			targetProxy = C7703107128D478FEAD9684D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3FBAAFEA006B52DBE851D07D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PortalBitrate/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Portal Boost";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 27.0;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2026 Oliver Ames";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.oliverames.PortalBitrate;
+				PRODUCT_NAME = "Portal Boost";
+				SDKROOT = macosx;
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
+			};
+			name = Debug;
+		};
+		483C5DBC1003E31EF5500126 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Developer ID Application: Oliver Ames (84M4ZF255G)";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 49;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 84M4ZF255G;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		8ECA9424C0F5ECB05BAE18F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PortalBitrateRelay/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-sectcreate __TEXT __info_plist PortalBitrateRelay/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.oliverames.PortalBitrateRelay;
+				PRODUCT_NAME = PortalBitrateRelay;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		9237AD8747E893CBBA4E4364 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Developer ID Application: Oliver Ames (84M4ZF255G)";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 49;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 84M4ZF255G;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		9FD442014BD6E65160C68DFC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PortalBitrateRelay/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-sectcreate __TEXT __info_plist PortalBitrateRelay/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.oliverames.PortalBitrateRelay;
+				PRODUCT_NAME = PortalBitrateRelay;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		AA31B811356C047A6A119FD3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PortalBitrate/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Portal Boost";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 27.0;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2026 Oliver Ames";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.oliverames.PortalBitrate;
+				PRODUCT_NAME = "Portal Boost";
+				SDKROOT = macosx;
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		51F3A470830E3E6D60E2EDC6 /* Build configuration list for PBXNativeTarget "PortalBitrateRelay" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8ECA9424C0F5ECB05BAE18F2 /* Debug */,
+				9FD442014BD6E65160C68DFC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5DED4363092C2EB2AA3BEB00 /* Build configuration list for PBXNativeTarget "PortalBitrate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FBAAFEA006B52DBE851D07D /* Debug */,
+				AA31B811356C047A6A119FD3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FFF7C09B854DF1589390BCBA /* Build configuration list for PBXProject "PortalBitrate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9237AD8747E893CBBA4E4364 /* Debug */,
+				483C5DBC1003E31EF5500126 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1A3102FBE18E38D5085C7BD1 /* XCLocalSwiftPackageReference "Packages/PortalCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PortalCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A523CBCAAFD5E765127036E9 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		25952C677848F62435DBA1D6 /* PortalEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PortalEngine;
+		};
+		67520C9ECF68D5EE8EB40B62 /* PortalCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PortalCore;
+		};
+		7415FEB7165BFA4FD3DC1FCF /* PortalCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PortalCore;
+		};
+		D6F546BE5586CFF164F9C596 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A523CBCAAFD5E765127036E9 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+		FBE1FEC8559D19084F7AE764 /* PortalEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PortalEngine;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 770121D16CF469AF80A0FADF /* Project object */;
+}

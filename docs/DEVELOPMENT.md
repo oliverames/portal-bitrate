@@ -30,7 +30,7 @@
   check the port against the Python implementation byte for byte, and the scenario tests.
 - `PortalBitrate/`: the menu bar app.
 - `PortalBitrateRelay/`: the background relay and its launchd plist.
-- `PortalBitrate.xcodeproj`: generated from `project.yml` with `xcodegen generate`.
+- `PortalBitrate.xcodeproj`: generated from `project.yml` with `xcodegen generate`; commit both.
 - `Scripts/build.sh`: archive, sign, notarize, staple.
 - `Scripts/golden/generate_golden.py`: writes the golden fixtures from the Python code.
 
