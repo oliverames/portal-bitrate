@@ -213,6 +213,13 @@ public struct RelayStatus: Codable, Equatable, Sendable {
         self.choice == choice && (choice == "off" || state == .running)
     }
 
+    /// The settings to save when only the devices were edited: Off, the bitrate and the switches stay as the relay has
+    /// them now. First setup leaves the boost off until a bitrate is picked, as automatic setup does.
+    public func settings(withDevicesFrom edited: RelaySettings) -> RelaySettings {
+        RelaySettings(enabled: choice != "off", profile: profile, confirm: confirm, ps5IP: edited.ps5IP, ps5MAC: edited.ps5MAC,
+                      portalIP: edited.portalIP, portalMAC: edited.portalMAC, adapterMAC: edited.adapterMAC, keepAwake: keepAwake)
+    }
+
     /// Whether an app should ask this relay to make way for its own build: only the installed app, only for a newer
     /// build, and only once for each build the relay runs.
     public func shouldRestart(forApp build: String, installed: Bool, alreadyAsked: String?) -> Bool {

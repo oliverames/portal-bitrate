@@ -176,12 +176,13 @@ struct SettingsView: View {
     }
 
     private func save() {
+        guard let status = relay.status else {
+            problem = "The relay is not answering."
+            relay.refresh()
+            return
+        }
         saving = true
-        var requested = settings.settings
-        // First setup leaves the boost off until a bitrate is picked, as automatic setup does.
-        if relay.status?.needsSetup == true { requested.enabled = false }
-        requested.confirm = relay.confirmOn
-        requested.keepAwake = relay.status?.keepAwake
+        let requested = status.settings(withDevicesFrom: settings.settings)
         Task { @MainActor in
             problem = await relay.update(requested)
             saving = false
@@ -190,15 +191,13 @@ struct SettingsView: View {
     }
 }
 
+/// What the Settings window's Save button changes: the devices and the preferred connection.
 struct Settings: Equatable {
     var ps5IP = ""
     var ps5MAC = ""
     var portalIP = ""
     var portalMAC = ""
     var adapterMAC = ""
-    var enabled = true
-    var profile: BitrateProfile = .recommended
-    var confirm = true
 
     init(from status: RelayStatus?) {
         ps5IP = Self.known(status?.network?.ps5IP)
@@ -206,9 +205,6 @@ struct Settings: Equatable {
         ps5MAC = status?.ps5MAC ?? ""
         portalMAC = status?.portalMAC ?? ""
         adapterMAC = status?.adapterMAC ?? ""
-        enabled = status?.enabled ?? true
-        profile = status?.profile ?? .recommended
-        confirm = status?.confirm ?? true
     }
 
     init() {}
@@ -219,7 +215,7 @@ struct Settings: Equatable {
     }
 
     var settings: RelaySettings {
-        RelaySettings(enabled: enabled, profile: profile, confirm: confirm, ps5IP: ps5IP.trimmed, ps5MAC: ps5MAC.hardwareAddress,
+        RelaySettings(ps5IP: ps5IP.trimmed, ps5MAC: ps5MAC.hardwareAddress,
                       portalIP: portalIP.trimmed, portalMAC: portalMAC.hardwareAddress, adapterMAC: adapterMAC)
     }
 }

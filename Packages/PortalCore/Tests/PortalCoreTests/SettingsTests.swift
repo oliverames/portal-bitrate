@@ -104,6 +104,24 @@ import Testing
         #expect(status(.waiting, needsSetup: true).choice == "off")
     }
 
+    @Test(arguments: [true, false]) func savingDevicesKeepsTheRelaysOwnChoices(enabled: Bool) {
+        let edited = RelaySettings(enabled: !enabled, profile: .mbps65, confirm: true, ps5IP: "192.0.2.10", ps5MAC: "00:00:5e:00:53:01",
+                                   portalIP: "192.0.2.20", portalMAC: "00:00:5e:00:53:02", adapterMAC: "00:00:5e:00:53:05")
+        var current = status(enabled: enabled)
+        current.profile = .mbps200
+        current.confirm = false
+        current.keepAwake = true
+        var expected = edited
+        expected.enabled = enabled
+        expected.profile = .mbps200
+        expected.confirm = false
+        expected.keepAwake = true
+        #expect(current.settings(withDevicesFrom: edited) == expected)
+        current.needsSetup = true
+        expected.enabled = false
+        #expect(current.settings(withDevicesFrom: edited) == expected)
+    }
+
     @Test func onlyANewerInstalledAppRestartsTheRelayAndOnlyOnce() {
         #expect(status().shouldRestart(forApp: "51", installed: true, alreadyAsked: nil))
         #expect(status(build: "99").shouldRestart(forApp: "100", installed: true, alreadyAsked: "98"))

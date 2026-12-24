@@ -50,7 +50,8 @@
 Every value is a setting, editable in the menu and the Settings window. A fresh install starts
 from `RelaySettings.defaults` in `Packages/PortalCore/Sources/PortalCore/DefaultSettings.swift`:
 65 Mbps, confirmation on, and no devices. With no devices the relay reports `needsSetup`, waits
-without retrying, and the app opens Settings once. Saving valid settings starts the relay. Saved
+without retrying, and the app opens Settings once. Save sends only the devices and the preferred connection; Off, the
+bitrate and the switches stay as the relay has them (`RelayStatus.settings(withDevicesFrom:)`). Saved
 settings always win, and on a switch-over from the Python service its settings are imported
 instead, so a Mac that ran the old service needs nothing typed.
 
