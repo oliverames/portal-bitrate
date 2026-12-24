@@ -41,7 +41,6 @@ public final class RelayController: @unchecked Sendable {
     public var lookAgainAfter: TimeInterval = 15
     private var unreachable: [String: TimeInterval] = [:]
     private var lookingLogged = false
-    private var restarting = false
     private var probingBetter = false
     private var discovered = Detection()
     private var setupProgress: String?
@@ -49,10 +48,13 @@ public final class RelayController: @unchecked Sendable {
     public private(set) var legacyLoaded = false
     public let startedAt = Date()
     private let deps: Dependencies
+    // Stays set until its last repair is out, also after a failure; nothing starts, exits or sleeps before then.
     private var engine: RelayEngine?
     private var peer: PeerState?
     private var portalHint: IPv4Address?
     private var asleep = false
+    // Whether the start under way may replace the old service: only one asked for by a person or by launching may.
+    private var migrating = false
     private var adapter: WiredAdapter?
     private var generation = 0
     private var failures = 0
@@ -61,7 +63,7 @@ public final class RelayController: @unchecked Sendable {
 
     public init(dependencies: Dependencies, saved settings: RelaySettings?) {
         self.deps = dependencies
-        self.settings = settings ?? .defaults
+        self.settings = (settings ?? .defaults).withoutUnusableAddresses
         self.hadSavedSettings = settings != nil
     }
 
@@ -94,18 +96,12 @@ public final class RelayController: @unchecked Sendable {
         let networkChanged = previous.ps5MAC != next.ps5MAC || previous.portalMAC != next.portalMAC || previous.adapterMAC != next.adapterMAC
 
         if !next.enabled {
-            generation += 1
-            if let engine {
-                state = .waiting
-                engine.stop { [weak self] in self?.engineIsOff() }
-            } else {
-                engineIsOff()
-            }
-        } else if engine != nil {
+            stopEngine()
+        } else if let engine, engine.running {
             if networkChanged {
-                restartEngine()
+                stopEngine()
             } else {
-                engine?.apply(profile: next.profile, confirm: next.confirm)
+                engine.apply(profile: next.profile, confirm: next.confirm)
                 deps.changed()
             }
         } else {
@@ -116,46 +112,21 @@ public final class RelayController: @unchecked Sendable {
 
     public func stopForExit(completion: @escaping @Sendable () -> Void) {
         shuttingDown = true
-        generation += 1
-        if let engine {
-            engine.stop { [weak self] in
-                self?.deps.legacy.releaseLock()
-                completion()
-            }
-        } else {
-            deps.legacy.releaseLock()
-            completion()
-        }
+        stopEngine(then: completion)
     }
 
     public func prepareForSleep(completion: @escaping @Sendable () -> Void) {
-        guard let engine, !shuttingDown else {
-            completion()
-            return
-        }
         asleep = true
-        generation += 1
-        state = .waiting
-        deps.log("This Mac is going to sleep. Stepping out until it wakes.")
-        deps.changed()
-        engine.stop { [weak self] in
-            guard let self else {
-                completion()
-                return
-            }
-            if self.engine === engine { self.engine = nil }
-            self.restarting = false
-            self.deps.legacy.releaseLock()
-            completion()
-        }
+        if engine != nil { deps.log("This Mac is going to sleep. Stepping out until it wakes.") }
+        stopEngine(then: completion)
     }
 
     public func wake() {
         guard asleep else { return }
         asleep = false
-        guard settings.enabled, engine == nil, !shuttingDown else { return }
+        guard settings.enabled, !shuttingDown else { return }
         deps.log("This Mac woke. Starting the relay again.")
-        startEngine(migrating: false)
+        startEngine()
     }
 
     public func status(buildVersion: String) -> RelayStatus {
@@ -173,24 +144,68 @@ public final class RelayController: @unchecked Sendable {
 
     // MARK: - Starting
 
-    private func startEngine(migrating: Bool) {
+    private func startEngine(migrating: Bool = false) {
+        if migrating { self.migrating = true }
+        error = nil
+        startWhenReady()
+    }
+
+    // While an engine is still leaving, `engineLeft` starts the next one; while the Mac sleeps, `wake` does.
+    private func startWhenReady() {
         generation += 1
         let mine = generation
         state = .waiting
-        error = nil
         deps.changed()
+        guard engine == nil, !asleep else { return }
         deps.offThread { [weak self] in
             guard let self else { return }
             let loaded = self.deps.legacy.relayLoaded
             self.deps.timeline.schedule(after: 0) { [weak self] in
                 guard let self, self.generation == mine, !self.shuttingDown else { return }
                 self.legacyLoaded = loaded
-                self.prepare(migrating: migrating)
+                self.prepare()
             }
         }
     }
 
-    private func prepare(migrating: Bool) {
+    // Every stop goes through here, and every ending, a failure's too, through `engineLeft`.
+    private func stopEngine(then completion: @escaping @Sendable () -> Void = {}) {
+        generation += 1
+        guard engine != nil else {
+            engineLeft()
+            completion()
+            return
+        }
+        state = .waiting
+        deps.changed()
+        whenEngineLeaves(completion)
+    }
+
+    private func whenEngineLeaves(_ completion: @escaping @Sendable () -> Void = {}) {
+        guard let engine else { return completion() }
+        engine.stop { [weak self] in
+            if let self, self.engine === engine {
+                self.engine = nil
+                self.engineLeft()
+            }
+            completion()
+        }
+    }
+
+    // Acts on the settings as they are now, which may have changed since the engine began to leave.
+    private func engineLeft() {
+        deps.legacy.releaseLock()
+        guard !shuttingDown else { return }
+        if !settings.enabled {
+            if state != .disabled { deps.log("Boost off.") }
+            state = .disabled
+            deps.changed()
+        } else if !asleep, state != .error {
+            startWhenReady()
+        }
+    }
+
+    private func prepare() {
         guard !shuttingDown else { return }
         guard settings.enabled else {
             state = .disabled
@@ -224,34 +239,35 @@ public final class RelayController: @unchecked Sendable {
         let now = deps.timeline.now()
         let ordered = candidates.filter { (unreachable[key($0)] ?? -.infinity) < now - unreachableFor }
             + candidates.filter { (unreachable[key($0)] ?? -.infinity) >= now - unreachableFor }
-        locate(ordered, index: 0, ps5: ps5, portal: portal, hints: hints, effective: effective, migrating: migrating, mine: generation)
+        locate(ordered, index: 0, ps5: ps5, portal: portal, hints: hints, effective: effective, mine: generation)
     }
 
     private func key(_ adapter: WiredAdapter) -> String { "\(adapter.name)|\(adapter.ipv4?.description ?? "")" }
 
     private func locate(_ candidates: [WiredAdapter], index: Int, ps5: MACAddress, portal: MACAddress, hints: [IPv4Address],
-                        effective: RelaySettings, migrating: Bool, mine: Int) {
+                        effective: RelaySettings, mine: Int) {
         guard index < candidates.count else {
-            notFound(candidates, ps5: ps5, portal: portal, effective: effective, migrating: migrating)
+            notFound(candidates, ps5: ps5, portal: portal, effective: effective)
             return
         }
         let adapter = candidates[index]
-        deps.locator.locate(ps5: ps5, portal: portal, on: adapter, hints: hints) { [weak self] found in
+        deps.locator.locate(ps5: ps5, portal: portal, on: adapter, hints: hints) { [weak self] answer in
             guard let self, self.generation == mine, !self.shuttingDown else { return }
+            let found = answer.usable(on: adapter)
             if let ip = found.ps5 {
                 self.unreachable[self.key(adapter)] = nil
-                self.use(adapter, ps5IP: ip, portalIP: found.portal, verified: true, name: found.ps5Name, effective: effective, migrating: migrating)
+                self.use(adapter, ps5IP: ip, portalIP: found.portal, verified: true, name: found.ps5Name, effective: effective)
             } else {
                 self.unreachable[self.key(adapter)] = self.deps.timeline.now()
-                self.locate(candidates, index: index + 1, ps5: ps5, portal: portal, hints: hints, effective: effective, migrating: migrating, mine: mine)
+                self.locate(candidates, index: index + 1, ps5: ps5, portal: portal, hints: hints, effective: effective, mine: mine)
             }
         }
     }
 
-    private func notFound(_ candidates: [WiredAdapter], ps5: MACAddress, portal: MACAddress, effective: RelaySettings, migrating: Bool) {
-        if let last = IPv4Address(effective.ps5IP), let adapter = candidates.first(where: { $0.reaches(last) }) {
+    private func notFound(_ candidates: [WiredAdapter], ps5: MACAddress, portal: MACAddress, effective: RelaySettings) {
+        if let last = IPv4Address(effective.ps5IP), let adapter = candidates.first(where: { $0.canReachDevice(at: last) }) {
             deps.log("The PS5 didn't answer on any connection. Using its last confirmed address \(last) on \(adapter.displayName).")
-            use(adapter, ps5IP: last, portalIP: nil, verified: false, name: nil, effective: effective, migrating: migrating)
+            use(adapter, ps5IP: last, portalIP: nil, verified: false, name: nil, effective: effective)
             return
         }
         state = .waiting
@@ -264,12 +280,12 @@ public final class RelayController: @unchecked Sendable {
         let mine = generation
         deps.timeline.schedule(after: lookAgainAfter) { [weak self] in
             guard let self, self.generation == mine, self.state == .waiting, self.settings.enabled, !self.shuttingDown else { return }
-            self.startEngine(migrating: migrating)
+            self.startEngine()
         }
     }
 
     private func use(_ adapter: WiredAdapter, ps5IP: IPv4Address, portalIP: IPv4Address?, verified: Bool, name: String?,
-                     effective: RelaySettings, migrating: Bool) {
+                     effective: RelaySettings) {
         guard let ps5 = MACAddress(effective.ps5MAC), let portal = MACAddress(effective.portalMAC) else { return }
         let peer = PeerState(interface: adapter.name, ownMAC: adapter.mac, ps5MAC: ps5, portalMAC: portal,
                              ps5IP: ps5IP, portalIP: portalIP ?? .unspecified)
@@ -287,7 +303,7 @@ public final class RelayController: @unchecked Sendable {
         self.adapter = adapter
         self.peer = peer
         portalHint = portalIP == nil ? IPv4Address(effective.portalIP).flatMap {
-            $0.isUnicast && adapter.reaches($0) && $0 != ps5IP && $0 != adapter.ipv4 ? $0 : nil
+            adapter.canReachDevice(at: $0) && $0 != ps5IP ? $0 : nil
         } : nil
         if verified, !legacyLoaded { remember(ps5IP: ps5IP, portalIP: portalIP) }
         if legacyLoaded {
@@ -305,6 +321,7 @@ public final class RelayController: @unchecked Sendable {
         var next = settings
         if let ps5IP { next.ps5IP = ps5IP.description }
         if let portalIP { next.portalIP = portalIP.description }
+        next = next.withoutUnusableAddresses
         guard next != settings else { return }
         settings = next
         try? deps.store.save(settings)
@@ -342,7 +359,10 @@ public final class RelayController: @unchecked Sendable {
                 self.deps.log("Found the PS5\(ps5.name.map { " (\($0))" } ?? "") at \(ps5.ip) and the Portal at \(portal.ip). "
                               + "Choose a bitrate in the menu to start.")
                 self.setupProgress = nil
-                if let problem = self.apply(adopted) { self.deps.log("The devices found could not be saved: \(problem)") }
+                guard let problem = self.apply(adopted) else { return }
+                self.deps.log("The devices found could not be saved: \(problem)")
+                self.discovered = Detection()
+                self.deps.timeline.schedule(after: self.lookAgainAfter) { [weak self] in self?.setUpAutomatically(mine) }
                 return
             }
             let progress: String
@@ -372,16 +392,16 @@ public final class RelayController: @unchecked Sendable {
 
     private func switchOver() {
         deps.log("The old Python service is installed. Switching over to the built-in relay.")
+        // Saved first: once the old service is gone, a relay that starts again no longer imports its settings.
+        adopt(deps.legacy.importedSettings())
         let mine = generation
         deps.offThread { [weak self] in
             guard let self else { return }
             do {
-                let imported = self.deps.legacy.importedSettings()
                 try self.deps.legacy.retire()
                 self.deps.timeline.schedule(after: 0) { [weak self] in
                     guard let self, self.generation == mine, !self.shuttingDown else { return }
                     self.legacyLoaded = false
-                    self.adopt(imported)
                     self.takeLockAndBegin()
                 }
             } catch let problem {
@@ -437,6 +457,7 @@ public final class RelayController: @unchecked Sendable {
             onLink: { [adapter] ip in adapter?.reaches(ip) ?? false },
             portalHint: portalHint)
         self.engine = engine
+        migrating = false
         state = .running
         error = nil
         failures = 0
@@ -452,8 +473,7 @@ public final class RelayController: @unchecked Sendable {
 
     private func watchAddresses(_ mine: Int) {
         deps.timeline.schedule(after: addressWatchEvery) { [weak self] in
-            guard let self, self.generation == mine, self.engine != nil, self.state == .running, !self.restarting,
-                  !self.shuttingDown, let current = self.adapter else { return }
+            guard let self, self.generation == mine, self.engine?.running == true, let current = self.adapter else { return }
             // SystemConfiguration can stall; never ask while a stream depends on this queue.
             guard !self.snapshot.inPath else {
                 self.watchAddresses(mine)
@@ -466,23 +486,7 @@ public final class RelayController: @unchecked Sendable {
                 return
             }
             self.deps.log("\(live.displayName) changed its address to \(live.mac) (\(live.ipv4?.description ?? "no IPv4")). Restarting the relay on it.")
-            self.restartEngine()
-        }
-    }
-
-    private func restartEngine() {
-        guard let engine, !restarting else { return }
-        restarting = true
-        generation += 1
-        let mine = generation
-        state = .waiting
-        deps.changed()
-        engine.stop { [weak self] in
-            guard let self else { return }
-            self.restarting = false
-            guard self.generation == mine, !self.shuttingDown else { return }
-            self.engine = nil
-            self.prepare(migrating: false)
+            self.stopEngine()
         }
     }
 
@@ -500,27 +504,19 @@ public final class RelayController: @unchecked Sendable {
     }
 
     private func ps5StoppedAnswering(_ reason: String) {
-        guard engine != nil, !restarting, !shuttingDown else { return }
-        restartEngine()
+        guard engine?.running == true else { return }
+        stopEngine()
         error = reason
         deps.changed()
     }
 
     private func engineFailed(_ reason: String) {
-        engine = nil
-        deps.legacy.releaseLock()
         fail(reason)
-    }
-
-    private func engineIsOff() {
-        engine = nil
-        deps.legacy.releaseLock()
-        state = .disabled
-        deps.log("Boost off.")
-        deps.changed()
+        whenEngineLeaves()
     }
 
     private func fail(_ reason: String) {
+        migrating = false
         state = .error
         error = reason
         deps.log("ERROR: \(reason)")
@@ -535,7 +531,7 @@ public final class RelayController: @unchecked Sendable {
         let mine = generation
         deps.timeline.schedule(after: delay) { [weak self] in
             guard let self, self.generation == mine, self.state == .error, self.settings.enabled else { return }
-            self.startEngine(migrating: false)
+            self.startEngine()
         }
     }
 
@@ -555,17 +551,17 @@ public final class RelayController: @unchecked Sendable {
                 let hints = [IPv4Address(settings.ps5IP), IPv4Address(settings.portalIP)].compactMap { $0 }
                 deps.timeline.schedule(after: 0) { [weak self] in
                     guard let self else { return }
-                    self.deps.locator.locate(ps5: ps5, portal: portal, on: better, hints: hints) { [weak self] found in
+                    self.deps.locator.locate(ps5: ps5, portal: portal, on: better, hints: hints) { [weak self] answer in
                         guard let self else { return }
                         self.probingBetter = false
-                        guard self.generation == mine, self.engine != nil else { return }
-                        guard found.ps5 != nil else {
+                        guard self.generation == mine, self.engine?.running == true else { return }
+                        guard answer.usable(on: better).ps5 != nil else {
                             self.unreachable[self.key(better)] = self.deps.timeline.now()
                             return
                         }
                         guard !self.snapshot.inPath else { return }
                         self.deps.log("\(better.displayName) (\(better.name)) reaches the PS5. Moving the relay to it.")
-                        self.restartEngine()
+                        self.stopEngine()
                     }
                 }
             }
@@ -576,22 +572,15 @@ public final class RelayController: @unchecked Sendable {
     private func legacyCameBack(_ loaded: Bool, _ mine: Int) {
         guard mine == generation else { return }
         legacyLoaded = loaded
-        guard loaded, let engine else {
+        guard loaded, engine?.running == true else {
             if loaded { deps.changed() }
             return
         }
         deps.log("The old service was started. Stepping out and turning the built-in relay off.")
-        state = .waiting
+        settings.enabled = false
+        try? deps.store.save(settings)
+        stopEngine()
+        error = "The old service was started, so the built-in relay turned itself off. Choose a bitrate to switch back."
         deps.changed()
-        engine.stop { [weak self] in
-            guard let self else { return }
-            self.engine = nil
-            self.deps.legacy.releaseLock()
-            self.settings.enabled = false
-            try? self.deps.store.save(self.settings)
-            self.state = .disabled
-            self.error = "The old service was started, so the built-in relay turned itself off. Choose a bitrate to switch back."
-            self.deps.changed()
-        }
     }
 }

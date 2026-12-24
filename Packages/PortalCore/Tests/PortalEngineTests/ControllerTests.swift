@@ -749,6 +749,271 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(h.transport.handles.count == 2)
     }
 
+    enum Leaving: CaseIterable { case exit, sleep }
+
+    /// Leaves at once and returns when that was allowed.
+    func leave(_ how: Leaving, _ h: ControllerHarness) -> Box<TimeInterval?> {
+        let left = Box<TimeInterval?>(nil)
+        let timeline = h.timeline
+        switch how {
+        case .exit: h.controller.stopForExit { left.value = timeline.time }
+        case .sleep: h.controller.prepareForSleep { left.value = timeline.time }
+        }
+        return left
+    }
+
+    static var off: RelaySettings {
+        var off = ControllerHarness.settings
+        off.enabled = false
+        return off
+    }
+
+    func startAndStepIn(_ h: ControllerHarness) {
+        h.startAndSettle()
+        h.transport.capture(Frames.search)
+        h.timeline.run(until: 1)
+        #expect(h.controller.snapshot.inPath)
+    }
+
+    @Test(arguments: Leaving.allCases)
+    func leavingDuringAStopWaitsForItsLastRepair(how: Leaving) throws {
+        let h = try ControllerHarness()
+        startAndStepIn(h)
+        #expect(h.controller.apply(Self.off) == nil)
+        h.timeline.run(until: 1.1)
+        let left = leave(how, h)
+        h.timeline.run(until: 5)
+        #expect((left.value ?? 0) >= 2.5)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1) == [10, 11, 12, 13, 14, 22, 25])
+        #expect(h.transport.allClosed)
+        #expect(h.lockText == nil)
+    }
+
+    @Test(arguments: Leaving.allCases)
+    func leavingAfterAFailureWaitsForItsLastRepair(how: Leaving) throws {
+        let h = try ControllerHarness()
+        h.startAndSettle()
+        h.transport.capture(Frames.search)
+        h.timeline.run(until: 0.7)
+        let stranger = MACAddress("02:00:00:00:00:77")!
+        h.transport.capture(Frames.arpReply(from: stranger, address: Frames.ps5IP, to: Frames.ownMAC), handle: 1)
+        #expect(h.controller.state == .error)
+        #expect(!h.controller.snapshot.inPath)
+        h.timeline.run(until: 0.8)
+        let left = leave(how, h)
+        h.timeline.run(until: 20)
+        #expect((left.value ?? 0) >= 2.2)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 0.8) == [19, 22])
+        #expect(h.lockText == nil)
+        #expect(h.transport.handles.count == 2)
+    }
+
+    @Test func turningOffTwiceKeepsTheLastRepairs() throws {
+        let h = try ControllerHarness()
+        startAndStepIn(h)
+        #expect(h.controller.apply(Self.off) == nil)
+        h.timeline.run(until: 1.1)
+        #expect(h.controller.apply(Self.off) == nil)
+        h.timeline.run(until: 2)
+        #expect(h.lockText == "\(getpid())")
+        h.timeline.run(until: 4)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1) == [10, 11, 12, 13, 14, 22, 25])
+        #expect(h.controller.state == .disabled)
+        #expect(h.lockText == nil)
+        #expect(h.logs.filter { $0 == "Boost off." }.count == 1)
+    }
+
+    @Test(arguments: [(1, "02:00:00:00:00:03"), (2, "02:00:00:00:00:03"), (1, "02:00:00:00:00:13")])
+    func turningBackOnDuringTheStopStartsOneEngineAfterIt(offs: Int, portalMAC: String) throws {
+        let h = try ControllerHarness()
+        h.startAndSettle()
+        for _ in 0..<offs { #expect(h.controller.apply(Self.off) == nil) }
+        h.timeline.run(until: 0.7)
+        var on = ControllerHarness.settings
+        on.portalMAC = portalMAC
+        #expect(h.controller.apply(on) == nil)
+        #expect(h.transport.handles.count == 2)
+        h.timeline.run(until: 5)
+        #expect(h.controller.state == .running)
+        #expect(h.saved?.enabled == true)
+        #expect(h.lockText == "\(getpid())")
+        let open = h.transport.handles.filter { !$0.closed && $0.filter.hasPrefix("(ether src") }
+        #expect(open.count == 1)
+        #expect(open.first?.filter.contains(portalMAC) == true)
+    }
+
+    @Test func turningOffInThePathReportsTheRelayOutOfIt() throws {
+        let h = try ControllerHarness()
+        startAndStepIn(h)
+        #expect(h.controller.apply(Self.off) == nil)
+        h.timeline.run(until: 4)
+        let status = h.controller.status(buildVersion: "12")
+        #expect(status.state == .disabled && !status.inPath)
+        #expect(status.counts.searches == 1)
+    }
+
+    @Test func afterSleepingInThePathTheAddressWatchWorksAgain() throws {
+        let h = try ControllerHarness()
+        startAndStepIn(h)
+        h.controller.prepareForSleep {}
+        h.timeline.run(until: 4)
+        h.controller.wake()
+        h.timeline.run(until: 5)
+        #expect(h.controller.state == .running)
+        #expect(!h.controller.snapshot.inPath)
+        var changed = ControllerHarness.adapter
+        changed.mac = MACAddress("02:00:00:00:00:0a")!
+        h.environment.adapters = [changed]
+        h.timeline.run(until: 12)
+        #expect(h.controller.relayMAC == changed.mac)
+        #expect(h.controller.state == .running)
+    }
+
+    @Test func sleepCancelsAStartUnderWayUntilWake() throws {
+        let h = try ControllerHarness()
+        h.locator.delay = 3
+        h.controller.start()
+        h.timeline.run(until: 1)
+        let left = leave(.sleep, h)
+        #expect(left.value == 1)
+        h.timeline.run(until: 10)
+        #expect(h.controller.state != .running)
+        #expect(h.transport.handles.isEmpty)
+        h.controller.wake()
+        h.timeline.run(until: 20)
+        #expect(h.controller.state == .running)
+    }
+
+    @Test func settingsAppliedDuringSleepWaitForWake() throws {
+        let h = try ControllerHarness()
+        h.startAndSettle()
+        _ = leave(.sleep, h)
+        h.timeline.run(until: 4)
+        var next = ControllerHarness.settings
+        next.portalMAC = "02:00:00:00:00:13"
+        #expect(h.controller.apply(next) == nil)
+        h.timeline.run(until: 8)
+        #expect(h.transport.allClosed)
+        h.controller.wake()
+        h.timeline.run(until: 9)
+        #expect(h.controller.state == .running)
+        #expect(h.controller.settings.portalMAC == next.portalMAC)
+    }
+
+    @Test func wakingBeforeTheStopEndsStartsAgain() throws {
+        let h = try ControllerHarness()
+        startAndStepIn(h)
+        _ = leave(.sleep, h)
+        h.timeline.run(until: 1.5)
+        h.controller.wake()
+        h.timeline.run(until: 5)
+        #expect(h.controller.state == .running)
+        #expect(h.lockText == "\(getpid())")
+    }
+
+    @Test(arguments: [false, true])
+    func aChoiceMadeWhileSteppingAsideForTheOldServiceWins(offFirst: Bool) throws {
+        let h = try ControllerHarness()
+        h.startAndSettle()
+        h.timeline.at(20) { h.transport.capture(Frames.search) }
+        h.timeline.at(21) { h.transport.capture(Frames.startup) }
+        h.timeline.at(25) { h.loadOldService() }
+        h.timeline.run(until: 30.5)
+        #expect(h.controller.state == .waiting)
+        #expect(h.saved?.enabled == false)
+        h.locator.delay = 3
+        if offFirst { #expect(h.controller.apply(Self.off) == nil) }
+        #expect(h.controller.apply(ControllerHarness.settings) == nil)
+        h.timeline.run(until: 40)
+        #expect(h.controller.state == .running)
+        #expect(h.controller.settings.enabled && h.saved?.enabled == true)
+        #expect(h.launchd.disabled.contains(PortalBitrate.legacyLabel))
+        #expect(h.transport.handles.filter { !$0.closed && $0.filter.hasPrefix("(ether src") }.count == 1)
+    }
+
+    @Test func anExitDuringTheSwitchOverKeepsTheImportedSettings() throws {
+        let h = try ControllerHarness(settings: nil, oldServiceInstalled: true)
+        h.loadOldService()
+        h.controller.start()
+        h.timeline.run(until: 0.05)
+        // Runs after the old service is retired and before the relay takes over.
+        h.timeline.schedule(after: 0.05) { h.controller.stopForExit {} }
+        h.timeline.run(until: 1)
+        #expect(h.launchd.loaded.isEmpty)
+        #expect(h.transport.handles.isEmpty)
+        #expect(h.saved?.ps5MAC == "02:00:00:00:00:02")
+        #expect(h.saved?.profile == .mbps200)
+    }
+
+    @Test(arguments: [
+        (Located(ps5: IPv4Address("192.0.2.20")!), "192.0.2.20"),
+        (Located(ps5: .unspecified), "192.0.2.10"),
+        (Located(ps5: IPv4Address("192.0.2.200")!), "192.0.2.10"),
+        (Located(ps5: IPv4Address("192.0.2.10")!, portal: .unspecified), "192.0.2.10"),
+        (Located(ps5: IPv4Address("192.0.2.10")!, portal: IPv4Address("192.0.2.10")!), "192.0.2.10"),
+    ])
+    func onlyUsableAddressesAreLearned(answer: Located, ps5IP: String) throws {
+        let h = try ControllerHarness()
+        h.locator.answers["en5"] = answer
+        h.startAndSettle()
+        #expect(h.controller.state == .running)
+        #expect(h.controller.settings.problem == nil)
+        #expect(h.controller.settings.ps5IP == ps5IP)
+        let network = h.controller.status(buildVersion: "12").network
+        #expect(network?.ps5IP == ps5IP && network?.portalIP == "0.0.0.0")
+        #expect(h.saved == nil || h.saved == h.controller.settings)
+        h.controller.prepareForSleep {}
+        h.timeline.run(until: 3)
+        h.controller.wake()
+        h.timeline.run(until: 4)
+        #expect(h.controller.state == .running)
+    }
+
+    @Test func savedAddressesThatCannotBeRightAreDropped() throws {
+        var saved = ControllerHarness.settings
+        saved.portalIP = saved.ps5IP
+        let h = try ControllerHarness(settings: saved)
+        #expect(h.controller.settings.problem == nil)
+        #expect(h.controller.settings.ps5IP == "192.0.2.10")
+        h.startAndSettle()
+        #expect(h.controller.state == .running)
+        saved.ps5IP = "0.0.0.0"
+        saved.portalIP = "192.0.2.20"
+        #expect(saved.withoutUnusableAddresses.ps5IP == "")
+        #expect(saved.withoutUnusableAddresses.portalIP == "192.0.2.20")
+        #expect(ControllerHarness.settings.withoutUnusableAddresses == ControllerHarness.settings)
+    }
+
+    @Test func theLocatorIgnoresAddressesTheDevicesCannotHave() {
+        let timeline = VirtualTimeline()
+        let transport = FakeTransport(timeline: timeline)
+        let found = Box<Located?>(nil)
+        NetworkLocator(transport: transport, timeline: timeline)
+            .locate(ps5: Frames.ps5MAC, portal: Frames.portalMAC, on: ControllerHarness.adapter, hints: []) { found.value = $0 }
+        for address in [IPv4Address.unspecified, IPv4Address("198.51.100.7")!, IPv4Address("192.0.2.200")!, Frames.ps5IP] {
+            transport.capture(Frames.arpReply(from: Frames.ps5MAC, address: address, to: Frames.ownMAC))
+        }
+        transport.capture(Frames.arpReply(from: Frames.portalMAC, address: .unspecified, to: Frames.ownMAC))
+        timeline.run(until: 2)
+        #expect(found.value == Located(ps5: Frames.ps5IP))
+    }
+
+    @Test func setupLooksAgainWhenTheDevicesItFoundCannotBeSaved() throws {
+        let h = try ControllerHarness(settings: nil)
+        var seen = Detection()
+        seen.consoles = [Self.console("78:c8:81:00:00:02", "192.0.2.10")]
+        seen.searchers = [.init(mac: MACAddress("c0:15:1b:00:00:03")!, ip: IPv4Address("192.0.2.10")!, interface: "en5")]
+        h.locator.detection = seen
+        h.startAndSettle()
+        h.timeline.run(until: 3)
+        #expect(h.saved == nil && h.controller.needsSetup)
+        seen.searchers = [.init(mac: MACAddress("c0:15:1b:00:00:03")!, ip: IPv4Address("192.0.2.20")!, interface: "en5")]
+        h.locator.detection = seen
+        h.timeline.run(until: 20)
+        #expect(h.saved?.portalIP == "192.0.2.20")
+        #expect(!h.controller.needsSetup)
+    }
+
     @Test func settingsStoreRoundTripsPrivately() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString).appendingPathComponent("a/settings.json")
         let store = SettingsStore(url: url)

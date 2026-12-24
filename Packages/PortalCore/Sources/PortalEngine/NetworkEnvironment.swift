@@ -38,6 +38,11 @@ public struct WiredAdapter: Sendable, Equatable, Identifiable {
             }
         }
     }
+
+    /// Whether another device on this connection can have the address.
+    public func canReachDevice(at ip: IPv4Address) -> Bool {
+        ip.isUnicast && reaches(ip) && !addresses.contains { $0.address == ip }
+    }
 }
 
 public protocol NetworkEnvironment: Sendable {

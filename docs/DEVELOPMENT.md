@@ -19,7 +19,11 @@
 - Every start and every exit re-sends the real addresses to both devices, so a crash cannot
   leave video pointed at the Mac. Linux ignores a changed address for about a second after it
   learns one (its ARP locktime), so a start repairs again at 1.2 and 1.5 seconds, and a stop or
-  failure within two seconds of a redirect does the same. A stop keeps forwarding until then.
+  failure within two seconds of a redirect does the same. Both keep forwarding until then, and the relay
+  neither exits, lets the Mac sleep nor starts another engine before the last repair is out.
+- An engine is idle, running, stopping or stopped, and every ending goes through `RelayEngine.leave` and `finish`.
+  `RelayController.engineLeft` then acts on the settings as they are at that moment: off, or start again. While the
+  Mac sleeps nothing starts; `wake` does it.
 - IPv4 forwarding must be off and both devices must be on the connection's network; the relay
   checks both while it waits and stops if either changes.
 
@@ -84,7 +88,7 @@ Neither this project nor upstream is affiliated with Sony. The wire logic is por
 
 ## Finding the devices
 
-The PS5 and Portal are identified by hardware address; their IP addresses are optional hints in `RelaySettings` that the relay keeps current (`RelayController.remember`). On every start, `prepare` ranks this Mac's connections with `NetworkEnvironment.candidates`: wired with IPv4 (the preferred `adapterMAC` first), then Wi-Fi, and a cable always comes before Wi-Fi. `NetworkLocator.locate` asks each in turn with the Remote Play discovery broadcast (`Discovery.queryFrame`, which any PS5 answers) and ARP who-has to the hints and the connection's whole network (a /24 around the Mac on networks over 1024 hosts), listening 1.5 s. The first connection where the PS5 answers is used. If it answers nowhere, the last confirmed PS5 address is used on a connection that reaches it; otherwise the relay waits and looks again every 15 s.
+The PS5 and Portal are identified by hardware address; their IP addresses are optional hints in `RelaySettings` that the relay keeps current (`RelayController.remember`); one that no device on the connection could have is ignored, and a saved one that can't be right is dropped (`withoutUnusableAddresses`). On every start, `prepare` ranks this Mac's connections with `NetworkEnvironment.candidates`: wired with IPv4 (the preferred `adapterMAC` first), then Wi-Fi, and a cable always comes before Wi-Fi. `NetworkLocator.locate` asks each in turn with the Remote Play discovery broadcast (`Discovery.queryFrame`, which any PS5 answers) and ARP who-has to the hints and the connection's whole network (a /24 around the Mac on networks over 1024 hosts), listening 1.5 s. The first connection where the PS5 answers is used. If it answers nowhere, the last confirmed PS5 address is used on a connection that reaches it; otherwise the relay waits and looks again every 15 s.
 
 The Portal's IP address is learned from its search (`RelayEngine.learnPortal`), which the capture matches by hardware address alone; the learned address must be on the connection's network, not this Mac's or the PS5's, and outside a session. The capture reopens for it (`reopenMain`). Until it is known it is 0.0.0.0, and nothing that names it is sent. If another device answers for the PS5's address, the engine fails, the controller forgets that address and finds the PS5 again; if another device answers for the Portal's old address, it is forgotten. If nothing answers for the PS5's address any more (a new lease), the controller finds the PS5 again (`ps5StoppedAnswering`): after three address checks in a row miss once the PS5 had answered one, or after one miss following a Portal search that stepped out with no session, which is what every connection looks like once the PS5 has moved. A Portal that searches from a new address while the relay is in the path, before any edit, makes it step out, learn the address and step back in. When the Portal doesn't answer at start, its saved address is used for the start's repairs to the Portal only, so a relay that crashed in the path still puts the Portal back on the direct path.
 

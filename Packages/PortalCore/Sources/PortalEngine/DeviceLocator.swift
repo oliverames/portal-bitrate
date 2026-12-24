@@ -10,6 +10,11 @@ public struct Located: Equatable, Sendable {
         self.portal = portal
         self.ps5Name = ps5Name
     }
+
+    func usable(on adapter: WiredAdapter) -> Located {
+        guard let ps5, adapter.canReachDevice(at: ps5) else { return Located() }
+        return Located(ps5: ps5, portal: portal.flatMap { adapter.canReachDevice(at: $0) && $0 != ps5 ? $0 : nil }, ps5Name: ps5Name)
+    }
 }
 
 public protocol DeviceLocator: Sendable {
@@ -61,10 +66,11 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
             return
         }
         handle.onPacket = { frame, _ in
-            if let console = Discovery.console(in: frame), console.mac == ps5 {
+            if let console = Discovery.console(in: frame), console.mac == ps5, adapter.canReachDevice(at: console.ip) {
                 found.value.ps5 = console.ip
                 found.value.ps5Name = console.name
-            } else if let reply = Arp.addresses(in: frame), reply.operation == 2, let ip = reply.senderIP, let mac = reply.senderMAC {
+            } else if let reply = Arp.addresses(in: frame), reply.operation == 2, let ip = reply.senderIP, let mac = reply.senderMAC,
+                      adapter.canReachDevice(at: ip) {
                 if mac == ps5, found.value.ps5 == nil { found.value.ps5 = ip }
                 if mac == portal { found.value.portal = ip }
             }
