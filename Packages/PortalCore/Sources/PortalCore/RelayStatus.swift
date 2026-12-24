@@ -202,6 +202,24 @@ public struct RelayStatus: Codable, Equatable, Sendable {
         return missed
     }
 
+    /// The bitrate the user has on, or "off". The relay keeps trying to run while it waits or reports an error, so only
+    /// `enabled` says off. Before setup there is nothing to boost yet.
+    public var choice: String {
+        enabled && needsSetup != true ? profile.rawValue : "off"
+    }
+
+    /// Whether choosing this would change nothing. A bitrate that isn't running yet can be chosen again to start it now.
+    public func isInEffect(_ choice: String) -> Bool {
+        self.choice == choice && (choice == "off" || state == .running)
+    }
+
+    /// Whether an app should ask this relay to make way for its own build: only the installed app, only for a newer
+    /// build, and only once for each build the relay runs.
+    public func shouldRestart(forApp build: String, installed: Bool, alreadyAsked: String?) -> Bool {
+        installed && !inPath && alreadyAsked != buildVersion
+            && buildVersion.compare(build, options: .numeric) == .orderedAscending
+    }
+
     public static func missedBoost(unmatched: Date?, edited: Date?) -> Date? {
         guard let missed = unmatched else { return nil }
         if let edited, edited > missed { return nil }

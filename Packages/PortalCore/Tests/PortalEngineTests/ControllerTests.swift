@@ -343,6 +343,25 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(h.saved?.ps5IP == "192.0.2.44")
     }
 
+    @Test func aRelayStillLookingForThePS5IsOnUntilItIsTurnedOff() throws {
+        var settings = ControllerHarness.settings
+        settings.ps5IP = "198.51.100.10"
+        let h = try ControllerHarness(settings: settings)
+        h.locator.answers["en5"] = Located()
+        h.startAndSettle()
+        let looking = h.controller.status(buildVersion: "50")
+        #expect(looking.state == .waiting && looking.choice == "65")
+        #expect(!looking.isInEffect("off"))
+        settings.enabled = false
+        #expect(h.controller.apply(settings) == nil)
+        let off = h.controller.status(buildVersion: "50")
+        #expect(off.state == .disabled && off.choice == "off" && off.isInEffect("off"))
+        h.locator.answers["en5"] = Located(ps5: IPv4Address("192.0.2.44")!, portal: nil)
+        h.timeline.run(until: 40)
+        #expect(h.controller.state == .disabled)
+        #expect(h.transport.handles.isEmpty)
+    }
+
     @Test func aPS5ThatDoesntAnswerUsesItsLastConfirmedAddress() throws {
         let h = try ControllerHarness()
         h.locator.answers["en5"] = Located()

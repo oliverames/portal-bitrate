@@ -123,11 +123,7 @@ final class RelayClient {
         }
     }
 
-    var confirmed: String {
-        status?.state == .running ? (status?.profile.rawValue ?? "100") : "off"
-    }
-
-    var choice: String { pending ?? confirmed }
+    var choice: String { pending ?? status?.choice ?? "off" }
 
     var confirmOn: Bool { status?.confirm ?? true }
 
@@ -149,18 +145,35 @@ final class RelayClient {
     }
 
     func choose(_ choice: String) async {
-        guard !busy, choice != self.choice else { return }
+        guard !busy, choice != pending, pending != nil || status?.isInEffect(choice) != true else { return }
         pending = choice
+        // Just after launch the devices to send back are unknown until the relay answers.
+        for _ in 0..<20 where status == nil {
+            refresh()
+            try? await Task.sleep(for: .seconds(1))
+            guard pending == choice else { return }
+        }
+        guard let status else {
+            error = "The relay is not answering."
+            pending = nil
+            return
+        }
+        guard !status.isInEffect(choice) else {
+            pending = nil
+            return
+        }
         var settings = currentSettings
         settings.enabled = choice != "off"
         if let profile = BitrateProfile(rawValue: choice) { settings.profile = profile }
         let problem = await update(settings)
         for _ in 0..<20 where problem == nil {
-            if confirmed == choice, choice == "off" || status?.state == .running { break }
+            if self.status?.isInEffect(choice) == true { break }
             try? await Task.sleep(for: .seconds(1))
+            // A later choice has taken over.
+            guard pending == choice else { return }
             refresh()
         }
-        if confirmed != choice { error = "The relay has not confirmed the change yet." }
+        if self.status?.isInEffect(choice) != true { error = "The relay has not confirmed the change yet." }
         pending = nil
         refresh()
     }
@@ -189,13 +202,13 @@ final class RelayClient {
     }
 
     private static let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
-    private var restartRequestedFor: Date?
+    private var restartRequestedFor: String?
 
     private func restartIfOutdated() {
-        guard let status, status.buildVersion != Self.appBuild, !status.inPath,
-              restartRequestedFor != status.startedAt else { return }
-        restartRequestedFor = status.startedAt
-        log.notice("Relay build \(status.buildVersion, privacy: .public) differs from app build \(Self.appBuild, privacy: .public); restarting it")
+        guard let status, status.shouldRestart(forApp: Self.appBuild, installed: installed,
+                                               alreadyAsked: restartRequestedFor) else { return }
+        restartRequestedFor = status.buildVersion
+        log.notice("Relay build \(status.buildVersion, privacy: .public) is older than app build \(Self.appBuild, privacy: .public); restarting it")
         restart()
     }
 

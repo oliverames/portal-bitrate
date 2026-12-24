@@ -85,6 +85,35 @@ import Testing
         #expect(RelayStatus.missedBoost(unmatched: nil, edited: nil) == nil)
     }
 
+    private func status(_ state: RelayStatus.State = .running, enabled: Bool = true, inPath: Bool = false, needsSetup: Bool? = nil,
+                        build: String = "50") -> RelayStatus {
+        RelayStatus(state: state, enabled: enabled, profile: .mbps65, confirm: true, inPath: inPath, needsSetup: needsSetup,
+                    buildVersion: build, startedAt: Date())
+    }
+
+    @Test func theChoiceFollowsWhatIsTurnedOn() {
+        for state in [RelayStatus.State.running, .waiting, .error, .stopped] {
+            #expect(status(state).choice == "65", Comment(rawValue: state.rawValue))
+            #expect(!status(state).isInEffect("off"), Comment(rawValue: state.rawValue))
+            #expect(status(state).isInEffect("65") == (state == .running), Comment(rawValue: state.rawValue))
+        }
+        #expect(!status().isInEffect("100"))
+        #expect(status(.disabled, enabled: false).isInEffect("off"))
+        #expect(status(.waiting, enabled: false).isInEffect("off"))
+        #expect(!status(.disabled, enabled: false).isInEffect("65"))
+        #expect(status(.waiting, needsSetup: true).choice == "off")
+    }
+
+    @Test func onlyANewerInstalledAppRestartsTheRelayAndOnlyOnce() {
+        #expect(status().shouldRestart(forApp: "51", installed: true, alreadyAsked: nil))
+        #expect(status(build: "99").shouldRestart(forApp: "100", installed: true, alreadyAsked: "98"))
+        #expect(!status().shouldRestart(forApp: "50", installed: true, alreadyAsked: nil))
+        #expect(!status().shouldRestart(forApp: "49", installed: true, alreadyAsked: nil))
+        #expect(!status().shouldRestart(forApp: "51", installed: false, alreadyAsked: nil))
+        #expect(!status().shouldRestart(forApp: "51", installed: true, alreadyAsked: "50"))
+        #expect(!status(inPath: true).shouldRestart(forApp: "51", installed: true, alreadyAsked: nil))
+    }
+
     @Test func profilesCarryUpstreamKeys() {
         #expect(BitrateProfile.mbps65.delta == [0x04])
         #expect(BitrateProfile.mbps100.delta == [0x03, 0x50, 0x1b, 0x00, 0x05])

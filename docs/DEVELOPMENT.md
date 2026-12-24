@@ -118,6 +118,10 @@ To release: bump the build (`CURRENT_PROJECT_VERSION` and `CFBundleVersion` in `
 
 Builds up to 48 read their feed from the archived `oliverames/portal-bitrate-releases` repo. Its last feed offers build 49, which reads this repo's feed, so keep that repo and its Pages site.
 
+`build.sh` signs only a clean checkout and records its commit in the app (`PortalBoostCommit`); `release.sh` stops if that isn't the commit it is about to tag, so build again after any later commit.
+
+After an update the relay restarts itself once the app at the path it was launched from is another build (`InstalledApp`, checked every 10 s), and an installed app that is newer than the relay asks for it right away. The relay refuses that while its own build is still the installed one, so a second copy of the app can't keep restarting it.
+
 `build.sh` re-signs Sparkle's Installer, Downloader, Autoupdate and Updater with Developer ID and a timestamp, inside out; without that, notarization rejects the app.
 
 ## The rename to Portal Boost
