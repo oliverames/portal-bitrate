@@ -12,6 +12,8 @@ final class VirtualTimeline: Timeline, @unchecked Sendable {
     private var items: [Item] = []
     private var order = 0
 
+    var pending: Int { items.count }
+
     func now() -> TimeInterval { time }
 
     func schedule(after delay: TimeInterval, _ block: @escaping @Sendable () -> Void) {

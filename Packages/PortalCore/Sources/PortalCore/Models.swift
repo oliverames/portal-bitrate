@@ -88,6 +88,16 @@ public struct RelaySettings: Codable, Equatable, Sendable {
         return nil
     }
 
+    /// The IP addresses are hints the relay keeps current, so one that can't be right is dropped rather than refused.
+    /// Of two equal addresses the PS5's stays: it is confirmed on every start, the Portal's only when the Portal is awake.
+    public var withoutUnusableAddresses: RelaySettings {
+        var copy = self
+        let ps5 = IPv4Address(ps5IP), portal = IPv4Address(portalIP)
+        if ps5?.isUnicast != true { copy.ps5IP = "" }
+        if portal?.isUnicast != true || portal == ps5 { copy.portalIP = "" }
+        return copy
+    }
+
     public func peerState(interface: String, ownMAC: MACAddress) -> PeerState? {
         guard let ps5IP = IPv4Address(self.ps5IP), let portalIP = IPv4Address(self.portalIP),
               let ps5MAC = MACAddress(self.ps5MAC), let portalMAC = MACAddress(self.portalMAC) else { return nil }

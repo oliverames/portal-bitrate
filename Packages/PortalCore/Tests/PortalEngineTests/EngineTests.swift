@@ -292,6 +292,99 @@ func tenthsofaSecond(_ times: [TimeInterval], from start: TimeInterval = 0) -> [
         #expect(h.engine.state.portalIP == Frames.portalIP)
     }
 
+    @Test func manyRequestsAtOnceShareOneLaterStatusUpdate() {
+        let h = Harness()
+        h.timeline.run(until: 0.5)
+        h.transport.capture(Frames.search)
+        let before = h.snapshots.count
+        let startup = Frames.startup
+        for _ in 0..<200 { h.transport.capture(startup) }
+        #expect(h.kind.toPS5.count == 200)
+        #expect(h.snapshots.count - before <= h.engine.timing.promptPublishes)
+        #expect(h.logs.count <= h.engine.timing.packetLogLines + 5)
+        h.timeline.run(until: 2)
+        #expect(h.snapshots.last?.counts.editedRequests == 200)
+        #expect(h.snapshots.count - before <= h.engine.timing.promptPublishes + 2)
+    }
+
+    @Test func aChangingPortalAddressIsFollowedOnlyAFewTimesAtOnce() {
+        let h = Harness()
+        h.timeline.run(until: 1.5)
+        let moved = IPv4Address("192.0.2.88")!
+        let handles = h.transport.handles.count, logs = h.logs.count, snapshots = h.snapshots.count
+        func search(from ip: IPv4Address) {
+            h.transport.capture(Frames.search(from: ip), handle: h.transport.handles.last { !$0.closed }!.index)
+        }
+        for index in 0..<100 { search(from: index % 2 == 0 ? moved : Frames.portalIP) }
+        #expect(h.transport.handles.count - handles == h.engine.timing.addressChanges)
+        #expect(h.logs.count - logs <= 12)
+        #expect(h.snapshots.count - snapshots <= h.engine.timing.promptPublishes + 1)
+        #expect(h.last.counts.searches == 100)
+        #expect(h.engine.state.portalIP == moved)
+        h.timeline.run(until: 12)
+        search(from: Frames.portalIP)
+        #expect(h.engine.state.portalIP == Frames.portalIP)
+    }
+
+    @Test func aRequestRepeatedForeverStillLetsTheRelayLeave() {
+        let h = Harness()
+        let startup = Frames.startup
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        for index in 0..<12 { h.timeline.at(1 + Double(index) * 10) { h.transport.capture(startup) } }
+        h.timeline.run(until: 14)
+        #expect(h.last.inPath)
+        h.timeline.run(until: 45)
+        #expect(!h.last.inPath)
+        #expect(h.healthChecks > 0)
+        h.timeline.run(until: 120)
+        #expect(!h.last.inPath)
+    }
+
+    @Test func connectingAgainRightAfterEachReleaseLetsTheHealthCheckRun() {
+        var timing = RelayEngine.Timing()
+        timing.healthEvery = 5
+        timing.step.hold = 2
+        timing.step.pathLimit = 20
+        timing.step.restAfterSearching = 5
+        let h = Harness(confirm: false, timing: timing)
+        let startup = Frames.startup
+        for index in 0..<12 {
+            h.timeline.at(0.5 + Double(index) * 2.04) {
+                h.transport.capture(Frames.search)
+                h.transport.capture(startup)
+            }
+        }
+        h.timeline.run(until: 20.5)
+        #expect(h.last.inPath)
+        #expect(h.last.counts.editedRequests == 10)
+        #expect(h.healthChecks == 0)
+        h.timeline.run(until: 22.5)
+        #expect(!h.last.inPath)
+        #expect(h.healthChecks > 0)
+    }
+
+    @Test func enteringAndLeavingManyTimesAtOnceSharesOneLaterStatusUpdate() {
+        let h = Harness()
+        h.timeline.run(until: 0.4)
+        let before = h.snapshots.count
+        let search = Frames.search, button = Frames.button
+        for index in 0..<33 {
+            h.timeline.at(0.5 + Double(index) * 0.03) {
+                h.transport.capture(search)
+                for _ in 0..<h.engine.timing.unmatchedStream { h.transport.capture(button) }
+            }
+        }
+        h.timeline.run(until: 1.49)
+        #expect(h.kind.portalRepairs.filter { $0 >= 0.5 }.count >= 33)
+        #expect(h.snapshots.dropFirst(before).prefix(3).map(\.inPath) == [true, true, false])
+        #expect(h.snapshots.count - before <= h.engine.timing.pathPublishes + h.engine.timing.promptPublishes + 1)
+        h.timeline.run(until: 3)
+        #expect(h.snapshots.last?.inPath == false)
+        #expect(h.snapshots.last?.counts.searches == 33)
+        #expect(h.snapshots.last?.counts.unmatchedSessions == 33)
+        #expect(h.snapshots.count - before <= h.engine.timing.pathPublishes + h.engine.timing.promptPublishes + 2)
+    }
+
     @Test func aPortalStuckSearchingLetsTheHealthCheckRun() {
         var timing = RelayEngine.Timing()
         timing.healthEvery = 1.0
@@ -425,6 +518,7 @@ func tenthsofaSecond(_ times: [TimeInterval], from start: TimeInterval = 0) -> [
         h.timeline.at(0.6) { h.transport.capture(Frames.search) }
         h.timeline.run(until: 1.0)
         #expect(h.failures == ["Could not send: Device not configured"])
+        #expect(!h.logs.contains { $0.contains("Stepped out") })
         #expect(!h.engine.running)
         h.timeline.run(until: 2.5)
         #expect(h.allClosed)
@@ -499,6 +593,51 @@ func startup(fieldSize: Int) -> [UInt8] {
         #expect(h.kind.toPS5.count == toPS5Before + 1)
     }
 
+    @Test func aSecondStopWaitsForTheRepairsOfTheFirst() {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        let second = Box(false)
+        h.engine.stop { h.stopped = true }
+        h.timeline.run(until: 1.1)
+        h.engine.stop { second.value = true }
+        h.engine = nil
+        h.timeline.run(until: 2.45)
+        #expect(!h.stopped && !second.value)
+        h.timeline.run(until: 3.0)
+        #expect(h.stopped && second.value)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1.0) == [10, 11, 12, 13, 14, 22, 25])
+        #expect(h.allClosed)
+    }
+
+    @Test func aCaptureErrorDuringAStopIsNotANewFailure() {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        h.engine.stop { h.stopped = true }
+        h.timeline.run(until: 1.1)
+        h.transport.breakCapture()
+        h.transport.breakCapture()
+        #expect(h.failures.isEmpty)
+        #expect(h.logs.filter { $0.contains("stopped: device not configured") }.count == 1)
+        #expect(!h.stopped)
+        h.timeline.run(until: 3.0)
+        #expect(h.stopped)
+        #expect(tenthsofaSecond(h.kind.portalRepairs, from: 1.0) == [10, 11, 12, 13, 14, 22, 25])
+    }
+
+    @Test(arguments: [true, false])
+    func leavingThePathIsPublished(byFailing: Bool) {
+        let h = Harness()
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        h.timeline.run(until: 1.0)
+        #expect(h.snapshots.last?.inPath == true)
+        if byFailing { h.transport.breakCapture() } else { h.engine.stop {} }
+        #expect(h.snapshots.last?.inPath == false)
+        #expect(h.snapshots.last?.counts.searches == 1)
+        #expect(h.snapshots.last?.lastRelease != nil)
+    }
+
     @Test func failingRightAfterARedirectRepairsAgain() {
         let h = Harness()
         let stranger = MACAddress("02:00:00:00:00:77")!
@@ -507,6 +646,8 @@ func startup(fieldSize: Int) -> [UInt8] {
         h.timeline.run(until: 1.0)
         #expect(h.failures.count == 1)
         #expect(!h.mainHandle.closed)
+        h.transport.capture(Frames.button)
+        #expect(h.kind.toPS5.count == 1)
         h.timeline.run(until: 3.0)
         #expect(tenthsofaSecond(h.kind.portalRepairs, from: 0.7) == [7, 7, 7, 19, 22])
         #expect(tenthsofaSecond(h.kind.ps5Repairs, from: 0.7) == [7, 7, 7, 19, 22])

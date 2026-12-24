@@ -14,6 +14,8 @@ git fetch -q origin main
 app="build/Portal Boost.app"
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
 build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")"
+commit="$(/usr/libexec/PlistBuddy -c 'Print :PortalBoostCommit' "$app/Contents/Info.plist" 2>/dev/null || true)"
+[ "$commit" = "$(git rev-parse HEAD)" ] || { echo "$app was not built from this commit; run Scripts/build.sh" >&2; exit 1; }
 tag="v$version-$build"
 dmg="build/PortalBoost-$version.dmg"
 spctl --assess --type execute "$app"

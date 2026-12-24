@@ -11,6 +11,7 @@ final class RelayService: NSObject, NSXPCListenerDelegate, RelayProtocol, @unche
     private let logQueue = DispatchQueue(label: "com.oliverames.PortalBitrate.relay.log")
     private let logURL = URL(fileURLWithPath: "/Library/Logs/PortalBitrate/relay.log")
     private var status: RelayStatus!
+    private let app = InstalledApp(executable: RelayService.executable)
 
     override init() {
         super.init()
@@ -97,6 +98,10 @@ final class RelayService: NSObject, NSXPCListenerDelegate, RelayProtocol, @unche
     func restart(withReply reply: @escaping (Bool) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
+            guard self.app.isReplaced else {
+                reply(false)
+                return
+            }
             reply(true)
             self.controller.stopForExit { exit(0) }
         }
@@ -125,25 +130,18 @@ final class RelayService: NSObject, NSXPCListenerDelegate, RelayProtocol, @unche
 
     private var updateTimer: DispatchSourceTimer?
 
-    private var appInfoURL: URL {
+    private static var executable: URL {
         // launchd starts the relay with a relative argv[0].
         var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
         let length = proc_pidpath(getpid(), &buffer, UInt32(buffer.count))
-        let executable = length > 0 ? String(cString: buffer) : (Bundle.main.executablePath ?? "")
-        return URL(fileURLWithPath: executable).resolvingSymlinksInPath()
-            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Info.plist")
-    }
-
-    private func installedBuild() -> String? {
-        (NSDictionary(contentsOf: appInfoURL) as? [String: Any])?["CFBundleVersion"] as? String
+        return URL(fileURLWithPath: length > 0 ? String(cString: buffer) : (Bundle.main.executablePath ?? ""))
     }
 
     private func watchForUpdates() {
-        guard let launched = installedBuild() else { return }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + 10, repeating: 10)
         timer.setEventHandler { [weak self] in
-            guard let self, let current = self.installedBuild(), current != launched,
+            guard let self, let current = self.app.updatedBuild,
                   !self.controller.status(buildVersion: self.status.buildVersion).inPath else { return }
             self.updateTimer?.cancel()
             self.write("The app was updated to build \(current). Restarting the relay on the new build.")

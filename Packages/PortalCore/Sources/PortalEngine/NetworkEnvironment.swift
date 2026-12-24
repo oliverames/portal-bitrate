@@ -9,6 +9,14 @@ public struct InterfaceAddress: Hashable, Sendable, Codable {
         self.address = address
         self.netmask = netmask
     }
+
+    /// Whether this is the subnet's own address or its broadcast address. Subnets of one or two addresses have neither.
+    func reserves(_ ip: IPv4Address) -> Bool {
+        func number(_ address: IPv4Address) -> UInt32 { address.bytes.reduce(0) { $0 << 8 | UInt32($1) } }
+        let hosts = ~number(netmask)
+        guard hosts > 1, (number(ip) ^ number(address)) & ~hosts == 0 else { return false }
+        return number(ip) & hosts == 0 || number(ip) & hosts == hosts
+    }
 }
 
 public struct WiredAdapter: Sendable, Equatable, Identifiable {
@@ -37,6 +45,11 @@ public struct WiredAdapter: Sendable, Equatable, Identifiable {
                 byte & pair.netmask.bytes[index] == pair.address.bytes[index] & pair.netmask.bytes[index]
             }
         }
+    }
+
+    /// Whether another device on this connection can have the address.
+    public func canReachDevice(at ip: IPv4Address) -> Bool {
+        ip.isUnicast && reaches(ip) && !addresses.contains { $0.address == ip || $0.reserves(ip) }
     }
 }
 

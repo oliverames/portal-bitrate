@@ -39,8 +39,38 @@ public struct RelayStatus: Codable, Equatable, Sendable {
             samples.isEmpty ? nil : DelaySummary(samples: samples)
         }
 
-        private static func millis(_ seconds: TimeInterval) -> Double {
+        fileprivate static func millis(_ seconds: TimeInterval) -> Double {
             (seconds * 1000).rounded(toPlaces: 3)
+        }
+    }
+
+    /// Delays of a whole session in bounded memory: every one up to `limit`, then an even spread of them.
+    public struct DelaySamples: Sendable {
+        public static let limit = 4096
+        public private(set) var count = 0
+        private(set) var kept: [TimeInterval] = []
+        private var longest: TimeInterval = -.infinity
+        private var stride = 1
+
+        public init() {}
+
+        public mutating func add(_ sample: TimeInterval) {
+            if count % stride == 0 {
+                kept.append(sample)
+                if kept.count == Self.limit {
+                    kept = Swift.stride(from: 0, to: kept.count, by: 2).map { kept[$0] }
+                    stride *= 2
+                }
+            }
+            count += 1
+            longest = max(longest, sample)
+        }
+
+        public var summary: DelaySummary? {
+            guard var summary = DelaySummary.summary(kept) else { return nil }
+            summary.samples = count
+            summary.maxMs = DelaySummary.millis(longest)
+            return summary
         }
     }
 
@@ -57,6 +87,20 @@ public struct RelayStatus: Codable, Equatable, Sendable {
             self.minMbps = minMbps
             self.maxMbps = maxMbps
             self.recent = recent
+        }
+
+        public static let recentLimit = 30
+
+        public init(afterEdit: TimeInterval, mbps: Double) {
+            self.init(reports: 1, lastMbps: mbps, minMbps: mbps, maxMbps: mbps, recent: [[afterEdit, mbps]])
+        }
+
+        public mutating func add(afterEdit: TimeInterval, mbps: Double) {
+            reports += 1
+            lastMbps = mbps
+            minMbps = min(minMbps, mbps)
+            maxMbps = max(maxMbps, mbps)
+            recent = (recent + [[afterEdit, mbps]]).suffix(Self.recentLimit)
         }
     }
 
@@ -156,6 +200,31 @@ public struct RelayStatus: Codable, Equatable, Sendable {
         guard let missed = lastUnmatched else { return nil }
         if let edit = lastEdit, edit > missed { return nil }
         return missed
+    }
+
+    /// The bitrate the user has on, or "off". The relay keeps trying to run while it waits or reports an error, so only
+    /// `enabled` says off. Before setup there is nothing to boost yet.
+    public var choice: String {
+        enabled && needsSetup != true ? profile.rawValue : "off"
+    }
+
+    /// Whether choosing this would change nothing. A bitrate that isn't running yet can be chosen again to start it now.
+    public func isInEffect(_ choice: String) -> Bool {
+        self.choice == choice && (choice == "off" || state == .running)
+    }
+
+    /// The settings to save when only the devices were edited: Off, the bitrate and the switches stay as the relay has
+    /// them now. First setup leaves the boost off until a bitrate is picked, as automatic setup does.
+    public func settings(withDevicesFrom edited: RelaySettings) -> RelaySettings {
+        RelaySettings(enabled: choice != "off", profile: profile, confirm: confirm, ps5IP: edited.ps5IP, ps5MAC: edited.ps5MAC,
+                      portalIP: edited.portalIP, portalMAC: edited.portalMAC, adapterMAC: edited.adapterMAC, keepAwake: keepAwake)
+    }
+
+    /// Whether an app should ask this relay to make way for its own build: only the installed app, only for a newer
+    /// build, and only once for each build the relay runs.
+    public func shouldRestart(forApp build: String, installed: Bool, alreadyAsked: String?) -> Bool {
+        installed && !inPath && alreadyAsked != buildVersion
+            && buildVersion.compare(build, options: .numeric) == .orderedAscending
     }
 
     public static func missedBoost(unmatched: Date?, edited: Date?) -> Date? {

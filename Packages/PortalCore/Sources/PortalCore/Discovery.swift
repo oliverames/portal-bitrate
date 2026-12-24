@@ -29,7 +29,23 @@ public enum Discovery {
             guard let colon = line.firstIndex(of: ":") else { continue }
             fields[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
         }
-        return Console(mac: mac, ip: packet.source, name: fields["host-name"], type: fields["host-type"])
+        return Console(mac: mac, ip: packet.source, name: fields["host-name"].flatMap(cleaned), type: fields["host-type"].flatMap(cleaned))
+    }
+
+    public static let longestText = 64
+
+    // These go into the log and the app, so only printable text of a bounded length is kept.
+    static func cleaned(_ text: String) -> String? {
+        var kept = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            switch scalar.properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned: continue
+            default: kept.append(scalar)
+            }
+            if kept.count == longestText { break }
+        }
+        let result = String(kept).trimmingCharacters(in: .whitespaces)
+        return result.isEmpty ? nil : result
     }
 
     public static func searcher(in frame: [UInt8]) -> (mac: MACAddress, ip: IPv4Address)? {
@@ -89,5 +105,17 @@ public struct Detection: Codable, Equatable, Sendable {
     public var searchers: [Searcher] = []
     public init() {}
 
+    /// The most consoles, and the most searchers, kept at once. Far more than a home has.
+    public static let limit = 32
+
+    public mutating func add(_ console: Discovery.Console) {
+        guard consoles.count < Self.limit, !consoles.contains(where: { $0.mac == console.mac }) else { return }
+        consoles.append(console)
+    }
+
+    public mutating func add(_ searcher: Searcher) {
+        guard searchers.count < Self.limit, !searchers.contains(where: { $0.mac == searcher.mac }) else { return }
+        searchers.append(searcher)
+    }
 }
 

@@ -11,6 +11,13 @@
 - Each search keeps the relay in the path up to 120 seconds longer, but never more than 5 minutes from the
   first search without an edit (`StepOut.Timing.searchingLimit`); after that, searches are ignored for 15 s so
   health checks and update restarts get their turn.
+- Repeats of the edited request can lengthen that session's time in the path by at most 15 seconds
+  (`repeatedEditsFor`), and not at all once the PS5's target is known. However often searches and edited requests
+  alternate, and however often the relay steps out and back in, about 10 minutes after it first stepped in
+  (`pathLimit`) it stays out for 15 s. The 10 minutes start again only once it has been out that long.
+- What packets can cause is limited in `RelayEngine.Timing`, well above a normal startup: status updates
+  (`promptPublishes`, and `pathPublishes` for entering or leaving the path), changes of the Portal's address
+  (`addressChanges`) and log lines (`packetLogLines`).
 - Before the Mac sleeps the relay steps out and stops (repairing both devices; macOS waits for it), and after
   wake it finds the devices again (`RelayController.prepareForSleep` and `wake`, from IOKit power messages).
 - "Keep this Mac awake" (Settings, General; `RelaySettings.keepAwake`, off by default) makes the relay hold a
@@ -19,7 +26,11 @@
 - Every start and every exit re-sends the real addresses to both devices, so a crash cannot
   leave video pointed at the Mac. Linux ignores a changed address for about a second after it
   learns one (its ARP locktime), so a start repairs again at 1.2 and 1.5 seconds, and a stop or
-  failure within two seconds of a redirect does the same. A stop keeps forwarding until then.
+  failure within two seconds of a redirect does the same. Both keep forwarding until then, and the relay
+  neither exits, lets the Mac sleep nor starts another engine before the last repair is out.
+- An engine is idle, running, stopping or stopped, and every ending goes through `RelayEngine.leave` and `finish`.
+  `RelayController.engineLeft` then acts on the settings as they are at that moment: off, or start again. While the
+  Mac sleeps nothing starts; `wake` does it.
 - IPv4 forwarding must be off and both devices must be on the connection's network; the relay
   checks both while it waits and stops if either changes.
 
@@ -39,7 +50,8 @@
 Every value is a setting, editable in the menu and the Settings window. A fresh install starts
 from `RelaySettings.defaults` in `Packages/PortalCore/Sources/PortalCore/DefaultSettings.swift`:
 65 Mbps, confirmation on, and no devices. With no devices the relay reports `needsSetup`, waits
-without retrying, and the app opens Settings once. Saving valid settings starts the relay. Saved
+without retrying, and the app opens Settings once. Save sends only the devices and the preferred connection; Off, the
+bitrate and the switches stay as the relay has them (`RelayStatus.settings(withDevicesFrom:)`). Saved
 settings always win, and on a switch-over from the Python service its settings are imported
 instead, so a Mac that ran the old service needs nothing typed.
 
@@ -59,7 +71,8 @@ The result is `build/Portal Boost.app`.
 The relay runs as root and is started by launchd after the user approves it once. It accepts
 XPC calls only from the Developer ID Portal Boost app (checked by code requirement) and
 only from administrators, and it applies only validated settings.
-It never runs a shell. The old service's lock file keeps the two relays from ever meeting.
+It never runs a shell. The old service's lock file keeps the two relays from ever meeting; a lock older than the
+process whose number it holds was left by a relay that died, and is replaced.
 
 ## Differences from upstream
 
@@ -84,15 +97,15 @@ Neither this project nor upstream is affiliated with Sony. The wire logic is por
 
 ## Finding the devices
 
-The PS5 and Portal are identified by hardware address; their IP addresses are optional hints in `RelaySettings` that the relay keeps current (`RelayController.remember`). On every start, `prepare` ranks this Mac's connections with `NetworkEnvironment.candidates`: wired with IPv4 (the preferred `adapterMAC` first), then Wi-Fi, and a cable always comes before Wi-Fi. `NetworkLocator.locate` asks each in turn with the Remote Play discovery broadcast (`Discovery.queryFrame`, which any PS5 answers) and ARP who-has to the hints and the connection's whole network (a /24 around the Mac on networks over 1024 hosts), listening 1.5 s. The first connection where the PS5 answers is used. If it answers nowhere, the last confirmed PS5 address is used on a connection that reaches it; otherwise the relay waits and looks again every 15 s.
+The PS5 and Portal are identified by hardware address; their IP addresses are optional hints in `RelaySettings` that the relay keeps current (`RelayController.remember`); one that no device on the connection could have is ignored, and a saved one that can't be right is dropped (`withoutUnusableAddresses`). On every start, `prepare` ranks this Mac's connections with `NetworkEnvironment.candidates`: wired with IPv4 (the preferred `adapterMAC` first), then Wi-Fi, and a cable always comes before Wi-Fi. `NetworkLocator.locate` asks each in turn with the Remote Play discovery broadcast (`Discovery.queryFrame`, which any PS5 answers) and ARP who-has to the hints and the connection's whole network (a /24 around the Mac on networks over 1024 hosts), listening 1.5 s. The first connection where the PS5 answers is used. If it answers nowhere, the last confirmed PS5 address is used on a connection that reaches it; otherwise the relay waits and looks again every 15 s.
 
 The Portal's IP address is learned from its search (`RelayEngine.learnPortal`), which the capture matches by hardware address alone; the learned address must be on the connection's network, not this Mac's or the PS5's, and outside a session. The capture reopens for it (`reopenMain`). Until it is known it is 0.0.0.0, and nothing that names it is sent. If another device answers for the PS5's address, the engine fails, the controller forgets that address and finds the PS5 again; if another device answers for the Portal's old address, it is forgotten. If nothing answers for the PS5's address any more (a new lease), the controller finds the PS5 again (`ps5StoppedAnswering`): after three address checks in a row miss once the PS5 had answered one, or after one miss following a Portal search that stepped out with no session, which is what every connection looks like once the PS5 has moved. A Portal that searches from a new address while the relay is in the path, before any edit, makes it step out, learn the address and step back in. When the Portal doesn't answer at start, its saved address is used for the start's repairs to the Portal only, so a relay that crashed in the path still puts the Portal back on the direct path.
 
 Between sessions the controller asks a better connection for the PS5 in the background and moves only once it answers; it compares the current connection's live hardware and IP address every 5 s (`addressWatchEvery`), so a rotated private Wi-Fi address or a new lease restarts the relay on the new one. Restarts advance the generation, so a second restart request or a stale watcher can't start a second engine. On Wi-Fi the engine confirms from one PS5 report.
 
-A fresh install sets itself up (`RelayController.setUpAutomatically`): while `needsSetup`, it runs back-to-back 10 s `detect` rounds and adopts a PS5 only when exactly one console of type PS5 has answered, and a Portal only when exactly one device searching has a Sony Interactive Entertainment prefix (`MACAddress.isSonyInteractive`, 45 prefixes from Wireshark's manufacturer database, which carries IEEE registry data) and a maker-assigned address. Discovery queries from another Portal Boost relay come from UDP port 9303 and are never searchers. It saves them with the boost off; the menu's bitrate choice turns it on. Saving any devices ends `needsSetup`, even with the boost off.
+A fresh install sets itself up (`RelayController.setUpAutomatically`): while `needsSetup`, it runs back-to-back 10 s `detect` rounds and adopts a PS5 only when exactly one console of type PS5 has answered, and a Portal only when exactly one device searching has a Sony Interactive Entertainment prefix (`MACAddress.isSonyInteractive`, 45 prefixes from Wireshark's manufacturer database, which carries IEEE registry data) and a maker-assigned address. Discovery queries from another Portal Boost relay come from UDP port 9303 and are never searchers. It saves them with the boost off; the menu's bitrate choice turns it on. A device not seen for 2 minutes is forgotten (`forgetDevicesAfter`), and at most 32 of each kind are kept (`Detection.limit`). Saving any devices ends `needsSetup`, even with the boost off.
 
-Detect (`detect` over XPC) runs `NetworkLocator.detect` on every connection for up to 60 s: consoles that answer discovery, and any device that broadcasts a Remote Play search other than this Mac.
+Detect (`detect` over XPC) runs `NetworkLocator.detect` on every connection for up to 60 s: consoles that answer discovery, and any device that broadcasts a Remote Play search, neither of them this Mac. If several PS5s answer, Settings fills in the first and names another.
 
 ## URL scheme
 
@@ -105,6 +118,10 @@ Sparkle 2 checks `https://oliverames.github.io/portal-bitrate/appcast.xml` once 
 To release: bump the build (`CURRENT_PROJECT_VERSION` and `CFBundleVersion` in `project.yml`, and `CFBundleVersion` in both Info.plists), `xcodegen generate`, commit and push, `./Scripts/build.sh`, then `SPARKLE_BIN=… NOTES="…" ./Scripts/release.sh`. It makes the notarized DMG, publishes it as a release of this repo, regenerates the signed `docs/appcast.xml` and pushes it. GitHub Pages serves `docs/`.
 
 Builds up to 48 read their feed from the archived `oliverames/portal-bitrate-releases` repo. Its last feed offers build 49, which reads this repo's feed, so keep that repo and its Pages site.
+
+`build.sh` signs only a clean checkout and records its commit in the app (`PortalBoostCommit`); `release.sh` stops if that isn't the commit it is about to tag, so build again after any later commit.
+
+After an update the relay restarts itself once the app at the path it was launched from is another build (`InstalledApp`, checked every 10 s), and an installed app that is newer than the relay asks for it right away. The relay refuses that while its own build is still the installed one, so a second copy of the app can't keep restarting it.
 
 `build.sh` re-signs Sparkle's Installer, Downloader, Autoupdate and Updater with Developer ID and a timestamp, inside out; without that, notarization rejects the app.
 

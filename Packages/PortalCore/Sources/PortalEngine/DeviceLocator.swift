@@ -10,6 +10,11 @@ public struct Located: Equatable, Sendable {
         self.portal = portal
         self.ps5Name = ps5Name
     }
+
+    func usable(on adapter: WiredAdapter) -> Located {
+        guard let ps5, adapter.canReachDevice(at: ps5) else { return Located() }
+        return Located(ps5: ps5, portal: portal.flatMap { adapter.canReachDevice(at: $0) && $0 != ps5 ? $0 : nil }, ps5Name: ps5Name)
+    }
 }
 
 public protocol DeviceLocator: Sendable {
@@ -61,10 +66,11 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
             return
         }
         handle.onPacket = { frame, _ in
-            if let console = Discovery.console(in: frame), console.mac == ps5 {
+            if let console = Discovery.console(in: frame), console.mac == ps5, adapter.canReachDevice(at: console.ip) {
                 found.value.ps5 = console.ip
                 found.value.ps5Name = console.name
-            } else if let reply = Arp.addresses(in: frame), reply.operation == 2, let ip = reply.senderIP, let mac = reply.senderMAC {
+            } else if let reply = Arp.addresses(in: frame), reply.operation == 2, let ip = reply.senderIP, let mac = reply.senderMAC,
+                      adapter.canReachDevice(at: ip) {
                 if mac == ps5, found.value.ps5 == nil { found.value.ps5 = ip }
                 if mac == portal { found.value.portal = ip }
             }
@@ -86,6 +92,7 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
     public func detect(on adapters: [WiredAdapter], seconds: TimeInterval, completion: @escaping @Sendable (Detection) -> Void) {
         let result = Box(Detection())
         let finished = Box(false)
+        let finishing = Box(false)
         let handles = Box([any CaptureHandle]())
         let own = Set(adapters.map(\.mac))
         let finish: @Sendable () -> Void = {
@@ -98,12 +105,12 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
             guard let handle = try? transport.open(interface: adapter.name, filter: CaptureFilter.detection) else { continue }
             handle.onPacket = { [timeline] frame, _ in
                 if let console = Discovery.console(in: frame) {
-                    if !result.value.consoles.contains(where: { $0.mac == console.mac }) { result.value.consoles.append(console) }
-                } else if let searcher = Discovery.searcher(in: frame), !own.contains(searcher.mac),
-                          !result.value.searchers.contains(where: { $0.mac == searcher.mac }) {
-                    result.value.searchers.append(.init(mac: searcher.mac, ip: searcher.ip, interface: adapter.name))
+                    if !own.contains(console.mac) { result.value.add(console) }
+                } else if let searcher = Discovery.searcher(in: frame), !own.contains(searcher.mac) {
+                    result.value.add(.init(mac: searcher.mac, ip: searcher.ip, interface: adapter.name))
                 }
-                if !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
+                if !finishing.value, !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
+                    finishing.value = true
                     timeline.schedule(after: 0.5, finish)
                 }
             }
