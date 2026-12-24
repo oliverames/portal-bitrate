@@ -797,6 +797,20 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(h.lockText == "\(getpid())")
     }
 
+    @Test func aLockWhoseNumberNowBelongsToALaterProcessIsRemoved() throws {
+        let h = try ControllerHarness()
+        let other = Process()
+        other.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        other.arguments = ["60"]
+        try other.run()
+        defer { other.terminate() }
+        try Data("\(other.processIdentifier)".utf8).write(to: URL(fileURLWithPath: h.lockPath))
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: h.lockPath)
+        h.startAndSettle()
+        #expect(h.controller.state == .running)
+        #expect(h.lockText == "\(getpid())")
+    }
+
     @Test func stoppingForExitRepairsAndReleasesTheLock() throws {
         let h = try ControllerHarness()
         h.startAndSettle()

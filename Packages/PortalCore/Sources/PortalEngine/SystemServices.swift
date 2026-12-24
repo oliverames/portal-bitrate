@@ -152,7 +152,7 @@ public final class LegacyService: @unchecked Sendable {
             let owner = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if let pid = Int32(owner) {
                 if pid == getpid() { return }
-                if Self.isRunning(pid) {
+                if Self.isRunning(pid), !startedAfterLock(pid) {
                     throw Failure("Another relay is already running (process \(pid)). Stop it before turning this one on.")
                 }
             } else if !owner.isEmpty {
@@ -173,5 +173,22 @@ public final class LegacyService: @unchecked Sendable {
 
     static func isRunning(_ pid: Int32) -> Bool {
         kill(pid, 0) == 0 || errno == EPERM
+    }
+
+    // Whoever holds the lock wrote it after starting, so a process that started later was only given the number of one
+    // that died. The margin allows for the clock being set in between; without both times the lock counts as held.
+    private func startedAfterLock(_ pid: Int32) -> Bool {
+        guard let written = (try? files.attributesOfItem(atPath: lockPath))?[.modificationDate] as? Date,
+              let started = Self.startTime(of: pid) else { return false }
+        return started.timeIntervalSince(written) > 60
+    }
+
+    private static func startTime(of pid: Int32) -> Date? {
+        var query = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&query, UInt32(query.count), &info, &size, nil, 0) == 0, size > 0 else { return nil }
+        let started = info.kp_proc.p_un.__p_starttime
+        return Date(timeIntervalSince1970: TimeInterval(started.tv_sec) + TimeInterval(started.tv_usec) / 1_000_000)
     }
 }

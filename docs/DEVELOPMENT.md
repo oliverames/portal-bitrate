@@ -70,7 +70,8 @@ The result is `build/Portal Boost.app`.
 The relay runs as root and is started by launchd after the user approves it once. It accepts
 XPC calls only from the Developer ID Portal Boost app (checked by code requirement) and
 only from administrators, and it applies only validated settings.
-It never runs a shell. The old service's lock file keeps the two relays from ever meeting.
+It never runs a shell. The old service's lock file keeps the two relays from ever meeting; a lock older than the
+process whose number it holds was left by a relay that died, and is replaced.
 
 ## Differences from upstream
 
