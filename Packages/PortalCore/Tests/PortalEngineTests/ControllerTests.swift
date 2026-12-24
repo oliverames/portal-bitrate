@@ -574,6 +574,22 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(found.value?.consoles.count == 1 && found.value?.searchers.count == 1)
     }
 
+    @Test func anotherDeviceAnsweringWithinTheWaitIsDetectedToo() {
+        let timeline = VirtualTimeline()
+        let transport = FakeTransport(timeline: timeline)
+        let found = Box<Detection?>(nil)
+        NetworkLocator(transport: transport, timeline: timeline).detect(on: [ControllerHarness.adapter], seconds: 60) { found.value = $0 }
+        let second = Self.answer(from: MACAddress("78:c8:81:00:00:02")!), third = Self.answer(from: MACAddress("78:c8:81:00:00:03")!)
+        transport.capture(Self.answer(from: Frames.ps5MAC))
+        transport.capture(Frames.search)
+        timeline.at(0.4) { transport.capture(second) }
+        timeline.at(0.8) { transport.capture(third) }
+        timeline.run(until: 1.2)
+        #expect(found.value == nil)
+        timeline.run(until: 1.4)
+        #expect(found.value?.consoles.count == 3)
+    }
+
     @Test func twoMakerAddressedSearchersWaitForDetect() throws {
         let h = try ControllerHarness(settings: nil)
         var seen = Detection()

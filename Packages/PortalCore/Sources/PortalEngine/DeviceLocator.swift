@@ -92,7 +92,7 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
     public func detect(on adapters: [WiredAdapter], seconds: TimeInterval, completion: @escaping @Sendable (Detection) -> Void) {
         let result = Box(Detection())
         let finished = Box(false)
-        let finishing = Box(false)
+        let known = Box(0)
         let handles = Box([any CaptureHandle]())
         let own = Set(adapters.map(\.mac))
         let finish: @Sendable () -> Void = {
@@ -109,9 +109,11 @@ public final class NetworkLocator: DeviceLocator, @unchecked Sendable {
                 } else if let searcher = Discovery.searcher(in: frame), !own.contains(searcher.mac) {
                     result.value.add(.init(mac: searcher.mac, ip: searcher.ip, interface: adapter.name))
                 }
-                if !finishing.value, !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
-                    finishing.value = true
-                    timeline.schedule(after: 0.5, finish)
+                // Only a new device starts the wait over, so repeats add no timers and Detection's limit bounds them.
+                let count = result.value.consoles.count + result.value.searchers.count
+                if count != known.value, !result.value.consoles.isEmpty, !result.value.searchers.isEmpty {
+                    known.value = count
+                    timeline.schedule(after: 0.5) { if known.value == count { finish() } }
                 }
             }
             handles.value.append(handle)
