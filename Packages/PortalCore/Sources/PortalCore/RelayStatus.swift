@@ -39,8 +39,38 @@ public struct RelayStatus: Codable, Equatable, Sendable {
             samples.isEmpty ? nil : DelaySummary(samples: samples)
         }
 
-        private static func millis(_ seconds: TimeInterval) -> Double {
+        fileprivate static func millis(_ seconds: TimeInterval) -> Double {
             (seconds * 1000).rounded(toPlaces: 3)
+        }
+    }
+
+    /// Delays of a whole session in bounded memory: every one up to `limit`, then an even spread of them.
+    public struct DelaySamples: Sendable {
+        public static let limit = 4096
+        public private(set) var count = 0
+        private(set) var kept: [TimeInterval] = []
+        private var longest: TimeInterval = -.infinity
+        private var stride = 1
+
+        public init() {}
+
+        public mutating func add(_ sample: TimeInterval) {
+            if count % stride == 0 {
+                kept.append(sample)
+                if kept.count == Self.limit {
+                    kept = Swift.stride(from: 0, to: kept.count, by: 2).map { kept[$0] }
+                    stride *= 2
+                }
+            }
+            count += 1
+            longest = max(longest, sample)
+        }
+
+        public var summary: DelaySummary? {
+            guard var summary = DelaySummary.summary(kept) else { return nil }
+            summary.samples = count
+            summary.maxMs = DelaySummary.millis(longest)
+            return summary
         }
     }
 
@@ -57,6 +87,20 @@ public struct RelayStatus: Codable, Equatable, Sendable {
             self.minMbps = minMbps
             self.maxMbps = maxMbps
             self.recent = recent
+        }
+
+        public static let recentLimit = 30
+
+        public init(afterEdit: TimeInterval, mbps: Double) {
+            self.init(reports: 1, lastMbps: mbps, minMbps: mbps, maxMbps: mbps, recent: [[afterEdit, mbps]])
+        }
+
+        public mutating func add(afterEdit: TimeInterval, mbps: Double) {
+            reports += 1
+            lastMbps = mbps
+            minMbps = min(minMbps, mbps)
+            maxMbps = max(maxMbps, mbps)
+            recent = (recent + [[afterEdit, mbps]]).suffix(Self.recentLimit)
         }
     }
 

@@ -21,6 +21,10 @@ public struct StepOut: Sendable {
         public var searchingLimit: TimeInterval = 300
         public var restAfterSearching: TimeInterval = 15
         public var hold: TimeInterval = 8
+        // How long repeats of the edited request may keep renewing the hold that the first one began.
+        public var repeatedEditsFor: TimeInterval = 15
+        // The longest unbroken time in the path, however often a search and an edited request alternate.
+        public var pathLimit: TimeInterval = 600
         public var redirectEvery: TimeInterval = 0.1
         public var repairDelays: [TimeInterval] = [0, 0.1, 0.3, 1, 3]
 
@@ -39,6 +43,9 @@ public struct StepOut: Sendable {
     private var reason: Reason?
     private var searchingSince: TimeInterval?
     private var restUntil: TimeInterval = -.infinity
+    private var enteredAt: TimeInterval?
+    private var firstEditAt: TimeInterval?
+    private var finishing = false
 
     public init(timing: Timing = Timing()) {
         self.timing = timing
@@ -52,30 +59,39 @@ public struct StepOut: Sendable {
             armed = true
             nextRedirect = now
             repairs = []
-            searchingSince = nil
         }
         releaseAt = nil
         reason = nil
+        firstEditAt = nil
+        finishing = false
         let since = searchingSince ?? now
         searchingSince = since
-        if now + timing.searchLimit <= since + timing.searchingLimit {
+        let entry = enteredAt ?? now
+        enteredAt = entry
+        let limit = min(since + timing.searchingLimit, entry + timing.pathLimit)
+        if now + timing.searchLimit <= limit {
             deadline = now + timing.searchLimit
         } else {
-            deadline = since + timing.searchingLimit
+            deadline = limit
             reason = .searchedTooLong
         }
         return entered
     }
 
     public mutating func edited(_ now: TimeInterval, hold: TimeInterval? = nil, reason: Reason = .requestEdited) {
-        guard armed else { return }
-        releaseAt = now + (hold ?? timing.hold)
+        guard armed, !finishing else { return }
+        let hold = hold ?? timing.hold
+        let first = firstEditAt ?? now
+        firstEditAt = first
+        let last = min(first, (enteredAt ?? now) + timing.pathLimit) + hold + timing.repeatedEditsFor
+        releaseAt = min(now + hold, last)
         self.reason = reason
         searchingSince = nil
     }
 
     public mutating func finish(_ now: TimeInterval, reason: Reason) {
         guard armed, releaseAt != nil else { return }
+        finishing = true
         releaseAt = min(releaseAt ?? now, now + 0.5)
         self.reason = reason
     }
@@ -84,6 +100,15 @@ public struct StepOut: Sendable {
         guard armed, releaseAt == nil else { return }
         releaseAt = now
         reason = .streamStartedWithoutAMatchingRequest
+    }
+
+    /// Leaves without repairs so that the next search enters again; the limits keep counting from the first entry.
+    public mutating func startOver() {
+        armed = false
+        twoWay = false
+        releaseAt = nil
+        reason = nil
+        repairs = []
     }
 
     public var nextActionAt: TimeInterval? {
@@ -99,8 +124,11 @@ public struct StepOut: Sendable {
             let limit = releaseAt ?? deadline
             if now >= limit {
                 releasedBecause = reason ?? .noSessionStarted
-                if releasedBecause == .searchedTooLong { restUntil = now + timing.restAfterSearching }
+                if releasedBecause == .searchedTooLong || now >= (enteredAt ?? now) + timing.pathLimit {
+                    restUntil = now + timing.restAfterSearching
+                }
                 searchingSince = nil
+                enteredAt = nil
                 armed = false
                 releaseAt = nil
                 reason = nil

@@ -292,6 +292,54 @@ func tenthsofaSecond(_ times: [TimeInterval], from start: TimeInterval = 0) -> [
         #expect(h.engine.state.portalIP == Frames.portalIP)
     }
 
+    @Test func manyRequestsAtOnceShareOneLaterStatusUpdate() {
+        let h = Harness()
+        h.timeline.run(until: 0.5)
+        h.transport.capture(Frames.search)
+        let before = h.snapshots.count
+        let startup = Frames.startup
+        for _ in 0..<200 { h.transport.capture(startup) }
+        #expect(h.kind.toPS5.count == 200)
+        #expect(h.snapshots.count - before <= h.engine.timing.promptPublishes)
+        #expect(h.logs.count <= h.engine.timing.packetLogLines + 5)
+        h.timeline.run(until: 2)
+        #expect(h.snapshots.last?.counts.editedRequests == 200)
+        #expect(h.snapshots.count - before <= h.engine.timing.promptPublishes + 2)
+    }
+
+    @Test func aChangingPortalAddressIsFollowedOnlyAFewTimesAtOnce() {
+        let h = Harness()
+        h.timeline.run(until: 1.5)
+        let moved = IPv4Address("192.0.2.88")!
+        let handles = h.transport.handles.count, logs = h.logs.count, snapshots = h.snapshots.count
+        func search(from ip: IPv4Address) {
+            h.transport.capture(Frames.search(from: ip), handle: h.transport.handles.last { !$0.closed }!.index)
+        }
+        for index in 0..<100 { search(from: index % 2 == 0 ? moved : Frames.portalIP) }
+        #expect(h.transport.handles.count - handles == h.engine.timing.addressChanges)
+        #expect(h.logs.count - logs <= 12)
+        #expect(h.snapshots.count - snapshots <= h.engine.timing.promptPublishes + 1)
+        #expect(h.last.counts.searches == 100)
+        #expect(h.engine.state.portalIP == moved)
+        h.timeline.run(until: 12)
+        search(from: Frames.portalIP)
+        #expect(h.engine.state.portalIP == Frames.portalIP)
+    }
+
+    @Test func aRequestRepeatedForeverStillLetsTheRelayLeave() {
+        let h = Harness()
+        let startup = Frames.startup
+        h.timeline.at(0.5) { h.transport.capture(Frames.search) }
+        for index in 0..<12 { h.timeline.at(1 + Double(index) * 10) { h.transport.capture(startup) } }
+        h.timeline.run(until: 14)
+        #expect(h.last.inPath)
+        h.timeline.run(until: 45)
+        #expect(!h.last.inPath)
+        #expect(h.healthChecks > 0)
+        h.timeline.run(until: 120)
+        #expect(!h.last.inPath)
+    }
+
     @Test func aPortalStuckSearchingLetsTheHealthCheckRun() {
         var timing = RelayEngine.Timing()
         timing.healthEvery = 1.0

@@ -133,6 +133,89 @@ import Testing
         #expect(step.releasedBecause == .noSessionStarted)
     }
 
+    @Test func aRepeatedRequestRenewsTheHoldOnlyForAWhile() {
+        var step = StepOut()
+        step.searched(0)
+        step.edited(2, hold: 15)
+        step.edited(4, hold: 15)
+        drain(&step, from: 4, to: 18.9)
+        #expect(step.armed)
+        var now = 10.0
+        while now < 60 {
+            step.edited(now, hold: 15)
+            drain(&step, from: now, to: now + 5)
+            now += 5
+        }
+        #expect(!step.armed)
+        #expect(step.releasedBecause == .requestEdited)
+    }
+
+    @Test func aRepeatedRequestAfterConfirmationDoesNotKeepThePath() {
+        var step = StepOut()
+        step.searched(0)
+        step.edited(1, hold: 15, reason: .ps5TargetNotReportedInTime)
+        step.finish(3, reason: .ps5Confirmed)
+        step.edited(3.2, hold: 15, reason: .ps5TargetNotReportedInTime)
+        drain(&step, from: 3.2, to: 4)
+        #expect(!step.armed)
+        #expect(step.releasedBecause == .ps5Confirmed)
+    }
+
+    @Test func alternatingSearchesAndRequestsLeaveAtThePathLimitAndRest() {
+        var step = StepOut()
+        var now = 0.0, leftAt: TimeInterval?
+        while now < 700, leftAt == nil {
+            step.searched(now)
+            step.edited(now, hold: 15)
+            drain(&step, from: now, to: now + 5)
+            if step.armed { now += 5 } else { leftAt = now }
+        }
+        let limit = step.timing.pathLimit
+        #expect((leftAt ?? 0) >= limit)
+        #expect((leftAt ?? .infinity) <= limit + 15 + step.timing.repeatedEditsFor)
+        let duringRest = step.searched((leftAt ?? 0) + 5)
+        #expect(!duringRest && !step.armed)
+    }
+
+    @Test func startingOverKeepsTheSearchingClock() {
+        var step = StepOut()
+        var now = 0.0
+        while now <= step.timing.searchingLimit {
+            step.startOver()
+            let entered = step.searched(now)
+            #expect(entered)
+            drain(&step, from: now, to: now + 10)
+            now += 10
+        }
+        #expect(!step.armed)
+        #expect(step.releasedBecause == .searchedTooLong)
+    }
+
+    @Test func aSessionsDelaysAreExactUpToTheLimitAndSampledBeyondIt() throws {
+        var few = RelayStatus.DelaySamples()
+        #expect(few.summary == nil)
+        let short = (0..<1000).map { Double(($0 * 37) % 1000) / 1000 }
+        short.forEach { few.add($0) }
+        #expect(few.summary == RelayStatus.DelaySummary(samples: short))
+        var many = RelayStatus.DelaySamples()
+        for index in 0..<100_000 { many.add(index == 77_777 ? 5 : Double(index) / 1_000_000) }
+        #expect(many.kept.count <= RelayStatus.DelaySamples.limit)
+        let summary = try #require(many.summary)
+        #expect(summary.samples == 100_000)
+        #expect(summary.maxMs == 5000)
+        #expect(abs(summary.medianMs - 50) < 1)
+        #expect(abs(summary.p95Ms - 95) < 1)
+    }
+
+    @Test func targetsKeepTheirRangeAndTheLatestReports() {
+        var targets = RelayStatus.Targets(afterEdit: 0, mbps: 60)
+        for index in 1..<1000 { targets.add(afterEdit: Double(index), mbps: index == 5 ? 20 : index == 6 ? 99 : 65) }
+        #expect(targets.reports == 1000)
+        #expect(targets.minMbps == 20 && targets.maxMbps == 99 && targets.lastMbps == 65)
+        #expect(targets.recent.count == RelayStatus.Targets.recentLimit)
+        #expect(targets.recent.last == [999, 65])
+    }
+
     @Test func redirectsRepeatAtTheConfiguredInterval() {
         var step = StepOut()
         step.searched(0)

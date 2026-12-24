@@ -50,6 +50,11 @@ public final class RelayEngine: @unchecked Sendable {
         public var tick: TimeInterval = 0.02
         public var healthEvery: TimeInterval = 30
         public var publishEvery: TimeInterval = 1
+        // What packets may cause at once, well above a normal startup: status updates in each `publishEvery`,
+        // changes of the Portal's address in 10 s, and log lines a minute.
+        public var promptPublishes = 5
+        public var addressChanges = 3
+        public var packetLogLines = 60
         public var probeSeconds: TimeInterval = 1
         public var silentChecksBeforeRelocating = 3
         public var startupRepairDelays: [TimeInterval] = [0, 0.1, 0.2, 1.2, 1.5]
@@ -63,11 +68,33 @@ public final class RelayEngine: @unchecked Sendable {
     }
 
     struct Session {
-        var targets: [(afterEdit: TimeInterval, mbps: Double)] = []
-        var inputDelays: [TimeInterval] = []
-        var videoDelays: [TimeInterval] = []
+        var targets: RelayStatus.Targets?
+        var inputDelays = RelayStatus.DelaySamples()
+        var videoDelays = RelayStatus.DelaySamples()
         var confirmed: Double?
         var editedAt: TimeInterval?
+    }
+
+    private struct RateLimit {
+        let limit: Int
+        let window: TimeInterval
+        private var began: TimeInterval = -.infinity
+        private var used = 0
+
+        init(_ limit: Int, in window: TimeInterval) {
+            self.limit = limit
+            self.window = window
+        }
+
+        mutating func allows(_ now: TimeInterval) -> Bool {
+            if now - began >= window {
+                began = now
+                used = 0
+            }
+            guard used < limit else { return false }
+            used += 1
+            return true
+        }
     }
 
     // Stopping lasts until the last repair is out: the relay still forwards then, and nothing may exit or sleep.
@@ -92,6 +119,11 @@ public final class RelayEngine: @unchecked Sendable {
     private var tickScheduled = false
     private var failed = false
     private var publishedAt: TimeInterval = -.infinity
+    private var publishPending = false
+    private var publishLimit: RateLimit
+    private var addressLimit: RateLimit
+    private var logLimit: RateLimit
+    private var logLinesLeftOut = 0
     private var stopCompletions: [@Sendable () -> Void] = []
     private var searchedAt: TimeInterval?
     private var streamPackets = 0
@@ -129,6 +161,9 @@ public final class RelayEngine: @unchecked Sendable {
         self.timing = timing
         self.edit = profile.edit
         self.step = StepOut(timing: timing.step)
+        self.publishLimit = RateLimit(timing.promptPublishes, in: timing.publishEvery)
+        self.addressLimit = RateLimit(timing.addressChanges, in: 10)
+        self.logLimit = RateLimit(timing.packetLogLines, in: 60)
     }
 
     public func apply(profile: BitrateProfile, confirm: Bool) {
@@ -213,7 +248,7 @@ public final class RelayEngine: @unchecked Sendable {
         session.editedAt = nil
         scheduleRepairs(of: "PS5", toPS5(repair: true), after: repairsToPS5 + late)
         scheduleRepairs(of: "Portal", toPortal(repair: true), after: repairsToPortal + late)
-        if snapshot.inPath { publish() }
+        if snapshot.inPath || publishPending { publish() }
         guard let last = (repairsToPS5 + repairsToPortal + late).max() else {
             finish()
             return
@@ -257,7 +292,7 @@ public final class RelayEngine: @unchecked Sendable {
             guard running else { return }
             snapshot.counts.forwardedFromPS5 += 1
             if step.armed {
-                session.videoDelays.append(timeline.now() - (capturedAt ?? received))
+                session.videoDelays.add(timeline.now() - (capturedAt ?? received))
             }
             if let payload = result.payload, session.editedAt != nil {
                 var messages: [PS5Event] = []
@@ -283,14 +318,14 @@ public final class RelayEngine: @unchecked Sendable {
         guard running else { return }
         snapshot.counts.forwarded += 1
         if step.armed {
-            session.inputDelays.append(timeline.now() - (capturedAt ?? received))
+            session.inputDelays.add(timeline.now() - (capturedAt ?? received))
             if timeline.now() - publishedAt >= timing.publishEvery { publish() }
         }
 
         if let payload = result.payload, step.armed, !editedSinceSearch, !result.changed, !loggedFieldSize,
            let size = StartupEdit.settingsFieldSize(in: payload) {
             loggedFieldSize = true
-            events.log("Startup request not edited: its settings field is \(size) bytes; the edit accepts \(StartupEdit.fieldSizes.lowerBound)-\(StartupEdit.fieldSizes.upperBound).")
+            packetLog("Startup request not edited: its settings field is \(size) bytes; the edit accepts \(StartupEdit.fieldSizes.lowerBound)-\(StartupEdit.fieldSizes.upperBound).")
         }
 
         if let payload = result.payload, step.armed, !editedSinceSearch, !result.changed {
@@ -301,9 +336,9 @@ public final class RelayEngine: @unchecked Sendable {
                 snapshot.counts.unmatchedSessions += 1
                 snapshot.lastUnmatched = Date()
                 snapshot.unmatchedSizes = sizesSinceSearch
-                events.log("Stream started with no matching startup request; first sizes \(sizesSinceSearch).")
+                packetLog("Stream started with no matching startup request; first sizes \(sizesSinceSearch).")
                 streamPackets = Int.min
-                publish()
+                publishSoon()
             }
         }
 
@@ -322,9 +357,9 @@ public final class RelayEngine: @unchecked Sendable {
             }
             let size = result.payload.flatMap(StartupEdit.settingsFieldSize(in:)).map { ", settings field \($0) bytes" } ?? ""
             if let searchedAt {
-                events.log(String(format: "Startup request edited %.1f s after the search", now - searchedAt) + size + ".")
+                packetLog(String(format: "Startup request edited %.1f s after the search", now - searchedAt) + size + ".")
             }
-            publish()
+            publishSoon()
         }
     }
 
@@ -334,13 +369,15 @@ public final class RelayEngine: @unchecked Sendable {
         guard let ip = PacketTransform.searchSource(frame: frame), ip.isUnicast, ip != state.portalIP,
               ip != state.ps5IP, ip != ownIP, onLink(ip) else { return }
         if step.armed {
-            guard !editedSinceSearch else { return }
+            guard !editedSinceSearch, addressLimit.allows(timeline.now()) else { return }
             stepOutForNewPortalAddress()
             guard running else { return }
+        } else {
+            guard addressLimit.allows(timeline.now()) else { return }
         }
         let previous = state.portalIP
         state.portalIP = ip
-        events.log("The Portal is at \(ip)" + (previous.isUnspecified ? "." : " now, not \(previous)."))
+        packetLog("The Portal is at \(ip)" + (previous.isUnspecified ? "." : " now, not \(previous)."))
         reopenMain()
         events.learnedPortal(ip)
     }
@@ -351,11 +388,11 @@ public final class RelayEngine: @unchecked Sendable {
             if step.twoWay, let frame = toPS5(repair: true) { send(frame) }
         }
         guard running else { return }
-        step = StepOut(timing: timing.step)
+        step.startOver()
         ps5Repairs = []
         session.editedAt = nil
         snapshot.lastRelease = Date()
-        events.log("Stepped out (the Portal searched again from a new address); starting over on it.")
+        packetLog("Stepped out (the Portal searched again from a new address); starting over on it.")
     }
 
     private func search(at now: TimeInterval) {
@@ -372,22 +409,25 @@ public final class RelayEngine: @unchecked Sendable {
         }
         step.twoWay = false
         if step.searched(now) {
-            events.log("Portal is connecting; stepping into the path.")
+            packetLog("Portal is connecting; stepping into the path.")
         }
-        publish()
+        publishSoon()
     }
 
     private func noteTarget(_ raw: UInt64, at received: TimeInterval) {
         guard let editedAt = session.editedAt else { return }
         let mbps = (Double(raw) / 1_000_000).rounded(toPlaces: 1)
         let now = timeline.now()
-        session.targets.append(((now - editedAt).rounded(toPlaces: 1), mbps))
-        guard session.confirmed == nil, session.targets.count >= timing.confirmReports else { return }
+        let afterEdit = (now - editedAt).rounded(toPlaces: 1)
+        session.targets?.add(afterEdit: afterEdit, mbps: mbps)
+        let targets = session.targets ?? RelayStatus.Targets(afterEdit: afterEdit, mbps: mbps)
+        session.targets = targets
+        guard session.confirmed == nil, targets.reports >= timing.confirmReports else { return }
         session.confirmed = mbps
         let accepted = mbps * 1e6 >= acceptedTarget
-        events.log("PS5 \(accepted ? "confirmed" : "did not accept the boost"): target \(mbps) Mbps.")
+        packetLog("PS5 \(accepted ? "confirmed" : "did not accept the boost"): target \(mbps) Mbps.")
         step.finish(now, reason: accepted ? .ps5Confirmed : .ps5DidNotAcceptTheBoost)
-        publish()
+        publishSoon()
     }
 
     private var acceptedTarget: Double {
@@ -414,9 +454,10 @@ public final class RelayEngine: @unchecked Sendable {
         if wasArmed && !step.armed {
             lastSession = sessionReport()
             snapshot.lastRelease = Date()
-            let targets = session.targets.map(\.mbps)
-            let summary = targets.isEmpty ? "" : String(format: " PS5 targets %.1f-%.1f Mbps over %d reports.", targets.min()!, targets.max()!, targets.count)
-            events.log("Stepped out (\(step.releasedBecause?.rawValue ?? "done")); traffic is direct again." + summary)
+            let summary = session.targets.map {
+                String(format: " PS5 targets %.1f-%.1f Mbps over %d reports.", $0.minMbps, $0.maxMbps, $0.reports)
+            } ?? ""
+            packetLog("Stepped out (\(step.releasedBecause?.rawValue ?? "done")); traffic is direct again." + summary)
             if step.releasedBecause == .noSessionStarted || step.releasedBecause == .searchedTooLong {
                 relocateIfSilent = true
                 if probe == nil { checkAddresses() }
@@ -561,24 +602,47 @@ public final class RelayEngine: @unchecked Sendable {
         events.failed(reason)
     }
 
+    private func packetLog(_ line: String) {
+        guard logLimit.allows(timeline.now()) else {
+            logLinesLeftOut += 1
+            return
+        }
+        if logLinesLeftOut > 0 {
+            events.log("\(logLinesLeftOut) lines about connections were left out here.")
+            logLinesLeftOut = 0
+        }
+        events.log(line)
+    }
+
+    // Entering or leaving the path is always published at once; past the limit, anything else waits for one update.
+    private func publishSoon() {
+        guard step.armed == snapshot.inPath else { return publish() }
+        guard !publishPending else { return scheduleTick() }
+        guard !publishLimit.allows(timeline.now()) else { return publish() }
+        publishPending = true
+        scheduleTick()
+        timeline.schedule(after: timing.publishEvery) { [weak self] in
+            guard let self, self.publishPending else { return }
+            self.publishPending = false
+            if self.running { self.publish() }
+        }
+    }
+
     private func publish() {
-        publishedAt = timeline.now()
+        publishPending = false
         snapshot.inPath = step.armed
         snapshot.session = step.armed || session.editedAt != nil ? sessionReport() : lastSession
         scheduleTick()
         events.changed(snapshot)
+        publishedAt = timeline.now()
     }
 
     private func sessionReport() -> RelayStatus.Session {
-        let targets = session.targets.map(\.mbps)
-        return RelayStatus.Session(
+        RelayStatus.Session(
             twoWay: step.twoWay,
             confirmedTargetMbps: session.confirmed,
-            targets: targets.isEmpty ? nil : RelayStatus.Targets(reports: targets.count, lastMbps: targets[targets.count - 1],
-                                                                 minMbps: targets.min()!, maxMbps: targets.max()!,
-                                                                 recent: session.targets.suffix(30).map { [$0.afterEdit, $0.mbps] }),
-            relayDelay: RelayStatus.Delays(input: RelayStatus.DelaySummary.summary(session.inputDelays),
-                                           video: RelayStatus.DelaySummary.summary(session.videoDelays))
+            targets: session.targets,
+            relayDelay: RelayStatus.Delays(input: session.inputDelays.summary, video: session.videoDelays.summary)
         )
     }
 }

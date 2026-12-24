@@ -11,6 +11,11 @@
 - Each search keeps the relay in the path up to 120 seconds longer, but never more than 5 minutes from the
   first search without an edit (`StepOut.Timing.searchingLimit`); after that, searches are ignored for 15 s so
   health checks and update restarts get their turn.
+- Repeats of the edited request can lengthen that session's time in the path by at most 15 seconds
+  (`repeatedEditsFor`), and not at all once the PS5's target is known. However often searches and edited requests
+  alternate, the relay leaves about 10 minutes after it stepped in (`pathLimit`) and rests for 15 s.
+- What packets can cause is limited in `RelayEngine.Timing`, well above a normal startup: status updates
+  (`promptPublishes`), changes of the Portal's address (`addressChanges`) and log lines (`packetLogLines`).
 - Before the Mac sleeps the relay steps out and stops (repairing both devices; macOS waits for it), and after
   wake it finds the devices again (`RelayController.prepareForSleep` and `wake`, from IOKit power messages).
 - "Keep this Mac awake" (Settings, General; `RelaySettings.keepAwake`, off by default) makes the relay hold a
