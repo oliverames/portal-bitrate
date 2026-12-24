@@ -1093,6 +1093,20 @@ final class ControllerHarness: @unchecked Sendable {
         #expect(found.value == Located(ps5: Frames.ps5IP))
     }
 
+    @Test func theSubnetsOwnAndBroadcastAddressesBelongToNoDevice() {
+        func adapter(_ address: String, _ netmask: String) -> WiredAdapter {
+            WiredAdapter(name: "en5", displayName: "USB LAN", mac: ControllerHarness.adapterMAC,
+                         addresses: [InterfaceAddress(address: IPv4Address(address)!, netmask: IPv4Address(netmask)!)])
+        }
+        func usable(_ ip: String, _ adapter: WiredAdapter) -> Bool { adapter.canReachDevice(at: IPv4Address(ip)!) }
+        let home = adapter("192.0.2.200", "255.255.255.0")
+        #expect(!usable("192.0.2.0", home) && !usable("192.0.2.255", home))
+        #expect(usable("192.0.2.1", home) && usable("192.0.2.254", home))
+        let wide = adapter("172.16.1.200", "255.255.254.0")
+        #expect(usable("172.16.0.255", wide) && usable("172.16.1.0", wide) && !usable("172.16.1.255", wide))
+        #expect(usable("192.0.2.1", adapter("192.0.2.0", "255.255.255.254")))
+    }
+
     @Test func setupLooksAgainWhenTheDevicesItFoundCannotBeSaved() throws {
         let h = try ControllerHarness(settings: nil)
         var seen = Detection()
