@@ -13,8 +13,8 @@ settings:
     DEVELOPMENT_TEAM: 84M4ZF255G
     CODE_SIGN_IDENTITY: "Developer ID Application: Oliver Ames (84M4ZF255G)"
     ENABLE_HARDENED_RUNTIME: YES
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "49"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "50"
 
 packages:
   PortalCore:
@@ -52,8 +52,8 @@ targets:
       path: PortalBitrate/Info.plist
       properties:
         CFBundleDisplayName: "Portal Boost"
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "49"
+        CFBundleShortVersionString: "1.0.1"
+        CFBundleVersion: "50"
         LSUIElement: true
         LSMinimumSystemVersion: "27.0"
         NSPrincipalClass: NSApplication
